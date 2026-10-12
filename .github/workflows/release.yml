@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  github-release:
+    name: Build the zip and publish the GitHub release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that every version marker matches the tag
+        run: |
+          tag_version="${GITHUB_REF_NAME#v}"
+          header_version="$(sed -n 's/^ \* Version:[[:space:]]*//p' xalantis.php)"
+          constant_version="$(sed -n "s/^define( 'XALANTIS_PLUGIN_VERSION', '\(.*\)' );/\1/p" xalantis.php)"
+          stable_tag="$(sed -n 's/^Stable tag:[[:space:]]*//p' readme.txt)"
+          echo "tag=${tag_version} header=${header_version} constant=${constant_version} stable=${stable_tag}"
+          test "${tag_version}" = "${header_version}"
+          test "${tag_version}" = "${constant_version}"
+          test "${tag_version}" = "${stable_tag}"
+
+      - run: bin/build-zip.sh
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: build/xalantis.zip
+          generate_release_notes: true
+
+  wordpress-org:
+    name: Deploy to WordPress.org
+    needs: github-release
+    # Enable once the plugin is approved: repository variable WPORG_DEPLOY_ENABLED=true
+    # and secrets SVN_USERNAME / SVN_PASSWORD.
+    if: vars.WPORG_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: 10up/action-wordpress-plugin-deploy@stable
+        env:
+          SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
+          SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
+          SLUG: xalantis
