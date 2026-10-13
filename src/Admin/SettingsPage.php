@@ -7,13 +7,14 @@
 
 namespace Xalantis\WordPress\Admin;
 
+use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\ApiKeyFormat;
 use Xalantis\WordPress\Settings\CredentialStore;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * "Settings > Xalantis" screen: connects the site with an API key.
+ * "Xalantis" admin screen: connects the site with an API key.
  *
  * Saving goes through admin-post.php rather than the Settings API because the
  * key is encrypted before storage and must never be echoed back in the form.
@@ -39,6 +40,13 @@ final class SettingsPage {
 	private const NOTICE_INVALID_KEY = 'invalid_key';
 
 	/**
+	 * Rendered size of the logo, matching the 1500x402.62 viewBox of the SVG.
+	 */
+	private const LOGO_WIDTH = 120;
+
+	private const LOGO_HEIGHT = 32;
+
+	/**
 	 * Source of truth for the API key.
 	 *
 	 * @var CredentialStore
@@ -53,36 +61,55 @@ final class SettingsPage {
 	private string $plugin_basename;
 
 	/**
+	 * URL of the Xalantis logo.
+	 *
+	 * @var string
+	 */
+	private string $logo_url;
+
+	/**
+	 * Xalantis instance the plugin talks to.
+	 *
+	 * @var string
+	 */
+	private string $api_base_url;
+
+	/**
 	 * Builds the screen.
 	 *
 	 * @param CredentialStore $credential_store Source of truth for the API key.
 	 * @param string          $plugin_basename  Plugin basename, for the plugins list link.
+	 * @param string          $logo_url         URL of the Xalantis logo.
+	 * @param string          $api_base_url     Xalantis instance the plugin talks to.
 	 */
-	public function __construct( CredentialStore $credential_store, string $plugin_basename ) {
+	public function __construct( CredentialStore $credential_store, string $plugin_basename, string $logo_url, string $api_base_url ) {
 		$this->credential_store = $credential_store;
 		$this->plugin_basename  = $plugin_basename;
+		$this->logo_url         = $logo_url;
+		$this->api_base_url     = $api_base_url;
 	}
 
 	/**
 	 * Hooks the screen into the WordPress admin.
 	 */
 	public function register(): void {
-		add_action( 'admin_menu', array( $this, 'add_menu_page' ) );
+		add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
 		add_action( 'admin_post_' . self::SAVE_ACTION, array( $this, 'handle_save' ) );
 		add_action( 'admin_post_' . self::DELETE_ACTION, array( $this, 'handle_delete' ) );
 		add_filter( 'plugin_action_links_' . $this->plugin_basename, array( $this, 'add_settings_link' ) );
 	}
 
 	/**
-	 * Adds "Settings > Xalantis".
+	 * Adds the top-level "Xalantis" menu, with the Xalantis mark as icon.
 	 */
-	public function add_menu_page(): void {
-		add_options_page(
+	public function add_admin_menu(): void {
+		add_menu_page(
 			__( 'Xalantis', 'xalantis' ),
 			__( 'Xalantis', 'xalantis' ),
 			self::REQUIRED_CAPABILITY,
 			self::PAGE_SLUG,
-			array( $this, 'render' )
+			array( $this, 'render' ),
+			MenuIcon::data_uri()
 		);
 	}
 
@@ -140,11 +167,19 @@ final class SettingsPage {
 		$status = $this->credential_store->status();
 		?>
 		<div class="wrap">
-			<h1><?php esc_html_e( 'Xalantis', 'xalantis' ); ?></h1>
+			<h1>
+				<img
+					src="<?php echo esc_url( $this->logo_url ); ?>"
+					width="<?php echo esc_attr( (string) self::LOGO_WIDTH ); ?>"
+					height="<?php echo esc_attr( (string) self::LOGO_HEIGHT ); ?>"
+					alt="<?php esc_attr_e( 'Xalantis', 'xalantis' ); ?>"
+				/>
+			</h1>
 			<?php $this->render_notice(); ?>
 
 			<h2><?php esc_html_e( 'Connection', 'xalantis' ); ?></h2>
 			<p><?php echo esc_html( $this->status_message( $status ) ); ?></p>
+			<?php $this->render_api_base_url_override(); ?>
 
 			<?php
 			if ( CredentialStore::STATUS_CONSTANT !== $status ) {
@@ -204,6 +239,26 @@ final class SettingsPage {
 			<?php wp_nonce_field( self::DELETE_ACTION ); ?>
 			<?php submit_button( __( 'Remove the API key', 'xalantis' ), 'secondary', 'submit', false ); ?>
 		</form>
+		<?php
+	}
+
+	/**
+	 * Tells administrators when the plugin talks to another instance than production.
+	 */
+	private function render_api_base_url_override(): void {
+		if ( ApiBaseUrlResolver::DEFAULT_API_BASE_URL === $this->api_base_url ) {
+			return;
+		}
+		?>
+		<p>
+			<?php
+			printf(
+				/* translators: %s: URL of the Xalantis instance, for example http://xalantis-application.test. */
+				esc_html__( 'This site talks to the Xalantis instance %s, set by the XALANTIS_API_BASE_URL constant.', 'xalantis' ),
+				'<code>' . esc_html( $this->api_base_url ) . '</code>'
+			);
+			?>
+		</p>
 		<?php
 	}
 
@@ -282,6 +337,6 @@ final class SettingsPage {
 	 * URL of the screen.
 	 */
 	private function page_url(): string {
-		return admin_url( 'options-general.php?page=' . self::PAGE_SLUG );
+		return admin_url( 'admin.php?page=' . self::PAGE_SLUG );
 	}
 }

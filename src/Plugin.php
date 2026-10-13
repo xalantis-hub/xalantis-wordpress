@@ -100,10 +100,17 @@ final class Plugin {
 		}
 
 		return new ApiClient(
-			ApiBaseUrlResolver::resolve( defined( 'XALANTIS_API_BASE_URL' ) ? constant( 'XALANTIS_API_BASE_URL' ) : null ),
+			$this->api_base_url(),
 			$api_key,
 			sprintf( 'xalantis-wordpress/%s; %s', XALANTIS_PLUGIN_VERSION, home_url( '/' ) )
 		);
+	}
+
+	/**
+	 * Xalantis instance the plugin talks to: production unless a developer overrides it.
+	 */
+	public function api_base_url(): string {
+		return ApiBaseUrlResolver::resolve( defined( 'XALANTIS_API_BASE_URL' ) ? constant( 'XALANTIS_API_BASE_URL' ) : null );
 	}
 
 	/**
@@ -113,7 +120,12 @@ final class Plugin {
 	 */
 	public function register_hooks(): void {
 		if ( is_admin() ) {
-			( new SettingsPage( $this->credential_store(), plugin_basename( $this->plugin_file ) ) )->register();
+			( new SettingsPage(
+				$this->credential_store(),
+				plugin_basename( $this->plugin_file ),
+				plugins_url( 'assets/images/xalantis-logo.svg', $this->plugin_file ),
+				$this->api_base_url()
+			) )->register();
 		}
 	}
 }

@@ -18,7 +18,7 @@ This plugin connects your WordPress site to your Xalantis organisation.
 
 This first version provides the secure connection to Xalantis:
 
-* Paste an API key once in Settings > Xalantis.
+* Paste an API key once in the Xalantis menu.
 * The key is encrypted in the database with the security keys of your site, never displayed again, and can be removed at any time.
 * For stronger security, the key can instead be defined in wp-config.php.
 
@@ -28,7 +28,7 @@ Upcoming versions add the support widget, newsletter sign-ups with double opt-in
 
 1. Install and activate the plugin.
 2. In Xalantis, open Settings, Developers, API keys and create a key that only has the permissions this site needs.
-3. In WordPress, open Settings > Xalantis and paste the key.
+3. In WordPress, open the Xalantis menu and paste the key.
 
 To keep the key out of the database, add this line to wp-config.php instead:
 

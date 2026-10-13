@@ -22,10 +22,12 @@ The plugin ships **without runtime dependencies** and without a `vendor` directo
 ```
 xalantis.php                  Plugin header and bootstrap
 uninstall.php                 Data removal when the plugin is deleted
+assets/images/                Xalantis logo shown in the admin
 src/
   autoload.php                PSR-4 autoloader (Xalantis\WordPress\)
   Plugin.php                  Composition root: services and hooks
-  Admin/SettingsPage.php      Settings > Xalantis screen
+  Admin/SettingsPage.php      Xalantis admin screen
+  Admin/MenuIcon.php          Xalantis mark used as menu icon
   Http/ApiClient.php          Thin client over wp_remote_request()
   Http/ApiResult.php          Mapping of the Xalantis response envelope
   Security/SecretBox.php      libsodium encryption keyed by the site salts

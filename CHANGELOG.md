@@ -7,7 +7,7 @@ All notable changes to this plugin are documented here. The project follows [Sem
 ### Added
 
 - Plugin bootstrap with a PSR-4 autoloader and no runtime dependencies.
-- Settings > Xalantis screen to save or remove an API key, protected by capability checks and nonces.
+- Top-level Xalantis admin screen, branded with the Xalantis logo, to save or remove an API key, protected by capability checks and nonces.
 - API key encryption at rest with libsodium, keyed by the site salts; `XALANTIS_API_KEY` constant support.
 - HTTP client over the WordPress HTTP API, mapping the Xalantis response envelope and typed error codes.
 - Developer override of the API base URL with `XALANTIS_API_BASE_URL`, plain HTTP limited to local hosts.
