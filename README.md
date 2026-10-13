@@ -59,11 +59,25 @@ composer lint:fix     # auto-fix coding standard issues
 | `composer analyse` | PHPStan level 8 with WordPress stubs |
 | `composer test` | PHPUnit 9 + Brain Monkey |
 
-To target a local Xalantis instance, add to `wp-config.php`:
+### Local WordPress against the local Xalantis application
+
+```bash
+bin/dev-server.sh     # http://127.0.0.1:9400, logged in as admin
+```
+
+The script starts a disposable [WordPress Playground](https://wordpress.github.io/wordpress-playground/) with the working tree mounted as the plugin, so changes are live. [`dev/playground-blueprint.json`](dev/playground-blueprint.json) points the plugin to `http://xalantis-application.test`. Create an API key in a development tenant of the local application, then paste it in the Xalantis menu. Never commit an API key.
+
+On any other WordPress install, target a local Xalantis instance by adding to `wp-config.php`:
 
 ```php
 define( 'XALANTIS_API_BASE_URL', 'http://xalantis-application.test' );
 ```
+
+Plain HTTP is only accepted for local hosts (`localhost`, `127.0.0.1`, `*.test`, `*.localhost`).
+
+### Brand assets
+
+`assets/images/xalantis-logo.svg` and the WordPress.org icons and banners in `.wordpress-org/` come from the Xalantis brand kit. The Xalantis name and logo are trademarks; the GPL license of the code does not cover them.
 
 ## Release
 
