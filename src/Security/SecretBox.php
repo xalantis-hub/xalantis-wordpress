@@ -70,7 +70,19 @@ final class SecretBox {
 	 * Builds a box keyed by the authentication salts of the current site.
 	 */
 	public static function from_wordpress_salts(): self {
-		return new self( wp_salt( 'auth' ) . wp_salt( 'secure_auth' ) );
+		self::ensure_sodium_is_available();
+
+		$salt_material = wp_salt( 'auth' ) . wp_salt( 'secure_auth' );
+
+		if ( strlen( $salt_material ) < SODIUM_CRYPTO_SECRETBOX_KEYBYTES ) {
+			$salt_material = sodium_crypto_generichash(
+				ABSPATH . '|' . $salt_material,
+				'',
+				SODIUM_CRYPTO_SECRETBOX_KEYBYTES
+			);
+		}
+
+		return new self( $salt_material );
 	}
 
 	/**
@@ -101,7 +113,7 @@ final class SecretBox {
 		$decoded_payload = base64_decode( substr( $payload, strlen( self::PAYLOAD_VERSION_PREFIX ) ), true ); // phpcs:ignore WordPress.PHP.DiscouragedPHPFunctions.obfuscation_base64_decode -- Binary-safe storage of ciphertext, not obfuscation.
 		$minimum_length  = SODIUM_CRYPTO_SECRETBOX_NONCEBYTES + SODIUM_CRYPTO_SECRETBOX_MACBYTES;
 
-		if ( false === $decoded_payload || strlen( $decoded_payload ) <= $minimum_length ) {
+		if ( false === $decoded_payload || strlen( $decoded_payload ) < $minimum_length ) {
 			return null;
 		}
 

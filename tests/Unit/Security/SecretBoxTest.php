@@ -2,6 +2,7 @@
 
 namespace Xalantis\WordPress\Tests\Unit\Security;
 
+use Brain\Monkey\Functions;
 use Xalantis\WordPress\Security\SecretBox;
 use Xalantis\WordPress\Tests\TestCase;
 
@@ -11,6 +12,15 @@ final class SecretBoxTest extends TestCase {
 
 	public function test_it_round_trips_a_secret(): void {
 		$secret_box = new SecretBox( self::KEY_MATERIAL );
+
+		$this->assertSame( 'sk_live_secret', $secret_box->decrypt( $secret_box->encrypt( 'sk_live_secret' ) ) );
+		$this->assertSame( '', $secret_box->decrypt( $secret_box->encrypt( '' ) ) );
+	}
+
+	public function test_it_builds_from_wordpress_salts_even_when_salts_are_empty(): void {
+		Functions\when( 'wp_salt' )->justReturn( '' );
+
+		$secret_box = SecretBox::from_wordpress_salts();
 
 		$this->assertSame( 'sk_live_secret', $secret_box->decrypt( $secret_box->encrypt( 'sk_live_secret' ) ) );
 	}
@@ -55,10 +65,10 @@ final class SecretBoxTest extends TestCase {
 	 */
 	public function malformed_payloads(): array {
 		return array(
-			'empty'               => array( '' ),
-			'plain text key'      => array( 'sk_' . 'live_AbCdEfGhIjKlMnOpQrStUvWxYz012345' ),
-			'unknown version'     => array( 'v2:AAAA' ),
-			'invalid base64'      => array( 'v1:@@@' ),
+			'empty'                => array( '' ),
+			'plain text key'       => array( 'sk_' . 'live_AbCdEfGhIjKlMnOpQrStUvWxYz012345' ),
+			'unknown version'      => array( 'v2:AAAA' ),
+			'invalid base64'       => array( 'v1:@@@' ),
 			'shorter than a nonce' => array( 'v1:' . base64_encode( 'short' ) ),
 		);
 	}

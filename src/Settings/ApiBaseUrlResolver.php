@@ -39,7 +39,7 @@ final class ApiBaseUrlResolver {
 	}
 
 	/**
-	 * Accepts HTTPS URLs without credentials, query or fragment, and HTTP for local hosts only.
+	 * Accepts root HTTPS URLs without credentials, path, query or fragment, and HTTP for local hosts only.
 	 *
 	 * @param string $url Candidate base URL.
 	 */
@@ -51,6 +51,10 @@ final class ApiBaseUrlResolver {
 		}
 
 		if ( isset( $url_parts['user'] ) || isset( $url_parts['pass'] ) || isset( $url_parts['query'] ) || isset( $url_parts['fragment'] ) ) {
+			return false;
+		}
+
+		if ( isset( $url_parts['path'] ) && '' !== $url_parts['path'] && '/' !== $url_parts['path'] ) {
 			return false;
 		}
 

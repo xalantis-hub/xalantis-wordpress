@@ -50,6 +50,8 @@ final class ApiBaseUrlResolverTest extends TestCase {
 			'plain http on the internet' => array( 'http://xalantis.com' ),
 			'look-alike local suffix'    => array( 'http://evil.test.example.com' ),
 			'embedded credentials'       => array( 'https://user:secret@xalantis.com' ),
+			'non-root path'              => array( 'https://staging.xalantis.com/api/v1' ),
+			'path traversal'             => array( 'https://staging.xalantis.com/../evil' ),
 			'query string'               => array( 'https://xalantis.com?redirect=evil' ),
 			'fragment'                   => array( 'https://xalantis.com#section' ),
 			'other scheme'               => array( 'ftp://xalantis.com' ),
