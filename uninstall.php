@@ -14,16 +14,26 @@ defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
 require_once __DIR__ . '/src/autoload.php';
 
 if ( is_multisite() ) {
-	foreach ( get_sites(
-		array(
-			'fields' => 'ids',
-			'number' => 0,
-		)
-	) as $xalantis_site_id ) {
-		switch_to_blog( (int) $xalantis_site_id );
-		delete_option( CredentialStore::OPTION_NAME );
-		restore_current_blog();
-	}
+	$xalantis_offset     = 0;
+	$xalantis_batch_size = 100;
+
+	do {
+		$xalantis_site_ids = get_sites(
+			array(
+				'fields'        => 'ids',
+				'number'        => $xalantis_batch_size,
+				'offset'        => $xalantis_offset,
+				'no_found_rows' => true,
+			)
+		);
+
+		foreach ( $xalantis_site_ids as $xalantis_site_id ) {
+			delete_blog_option( (int) $xalantis_site_id, CredentialStore::OPTION_NAME );
+		}
+
+		$xalantis_batch_count = count( $xalantis_site_ids );
+		$xalantis_offset     += $xalantis_batch_size;
+	} while ( $xalantis_batch_count === $xalantis_batch_size );
 } else {
 	delete_option( CredentialStore::OPTION_NAME );
 }

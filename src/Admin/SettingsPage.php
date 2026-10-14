@@ -97,6 +97,7 @@ final class SettingsPage {
 		add_action( 'admin_post_' . self::SAVE_ACTION, array( $this, 'handle_save' ) );
 		add_action( 'admin_post_' . self::DELETE_ACTION, array( $this, 'handle_delete' ) );
 		add_filter( 'plugin_action_links_' . $this->plugin_basename, array( $this, 'add_settings_link' ) );
+		add_filter( 'removable_query_args', array( $this, 'add_removable_query_arg' ) );
 	}
 
 	/**
@@ -129,16 +130,32 @@ final class SettingsPage {
 	}
 
 	/**
+	 * Strips the single-use notice query argument from the browser URL bar.
+	 *
+	 * @param array<int, string> $removable_query_args Query variable names WordPress removes from the URL.
+	 * @return array<int, string>
+	 */
+	public function add_removable_query_arg( array $removable_query_args ): array {
+		$removable_query_args[] = self::NOTICE_QUERY_ARG;
+
+		return $removable_query_args;
+	}
+
+	/**
 	 * Saves the submitted API key.
 	 */
 	public function handle_save(): void {
 		$this->ensure_current_user_can_manage();
 		check_admin_referer( self::SAVE_ACTION );
 
-		$submitted_api_key = isset( $_POST[ self::API_KEY_FIELD ] ) ? trim( sanitize_text_field( wp_unslash( $_POST[ self::API_KEY_FIELD ] ) ) ) : '';
+		$raw_api_key       = isset( $_POST[ self::API_KEY_FIELD ] ) && is_string( $_POST[ self::API_KEY_FIELD ] )
+			? wp_unslash( $_POST[ self::API_KEY_FIELD ] ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized with sanitize_text_field() on the next line.
+			: '';
+		$submitted_api_key = trim( sanitize_text_field( $raw_api_key ) );
 
 		if ( ! ApiKeyFormat::is_well_formed( $submitted_api_key ) ) {
 			$this->redirect_with_notice( self::NOTICE_INVALID_KEY );
+			return;
 		}
 
 		$this->credential_store->save_api_key( $submitted_api_key );
@@ -266,8 +283,9 @@ final class SettingsPage {
 	 * Renders the feedback of the last action, from a fixed list of messages.
 	 */
 	private function render_notice(): void {
-		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only display of a message chosen from a fixed list.
-		$notice_code = isset( $_GET[ self::NOTICE_QUERY_ARG ] ) ? sanitize_key( wp_unslash( $_GET[ self::NOTICE_QUERY_ARG ] ) ) : '';
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only display of a message chosen from a fixed list; sanitized with sanitize_key() on the next line.
+		$raw_notice_code = isset( $_GET[ self::NOTICE_QUERY_ARG ] ) && is_string( $_GET[ self::NOTICE_QUERY_ARG ] ) ? wp_unslash( $_GET[ self::NOTICE_QUERY_ARG ] ) : '';
+		$notice_code     = sanitize_key( $raw_notice_code );
 
 		$notices = array(
 			self::NOTICE_KEY_SAVED   => array( 'success', __( 'The API key has been saved.', 'xalantis' ) ),
