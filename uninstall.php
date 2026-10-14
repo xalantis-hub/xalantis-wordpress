@@ -7,6 +7,7 @@
  * @package Xalantis
  */
 
+use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Settings\CredentialStore;
 
 defined( 'WP_UNINSTALL_PLUGIN' ) || exit;
@@ -29,6 +30,7 @@ if ( is_multisite() ) {
 
 		foreach ( $xalantis_site_ids as $xalantis_site_id ) {
 			delete_blog_option( (int) $xalantis_site_id, CredentialStore::OPTION_NAME );
+			delete_blog_option( (int) $xalantis_site_id, ConnectionProbe::OPTION_NAME );
 		}
 
 		$xalantis_batch_count = count( $xalantis_site_ids );
@@ -36,4 +38,5 @@ if ( is_multisite() ) {
 	} while ( $xalantis_batch_count === $xalantis_batch_size );
 } else {
 	delete_option( CredentialStore::OPTION_NAME );
+	delete_option( ConnectionProbe::OPTION_NAME );
 }

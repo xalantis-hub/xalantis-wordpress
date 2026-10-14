@@ -7,6 +7,10 @@
 
 namespace Xalantis\WordPress\Admin;
 
+use Closure;
+use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Connection\ConnectionReport;
+use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\ApiKeyFormat;
 use Xalantis\WordPress\Settings\CredentialStore;
@@ -14,7 +18,7 @@ use Xalantis\WordPress\Settings\CredentialStore;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * "Xalantis" admin screen: connects the site with an API key.
+ * "Xalantis" admin screen: connects the site with an API key and probes GET /api/v1/connection.
  *
  * Saving goes through admin-post.php rather than the Settings API because the
  * key is encrypted before storage and must never be echoed back in the form.
@@ -29,6 +33,8 @@ final class SettingsPage {
 
 	private const DELETE_ACTION = 'xalantis_delete_api_key';
 
+	private const TEST_CONNECTION_ACTION = 'xalantis_test_connection';
+
 	private const API_KEY_FIELD = 'xalantis_api_key';
 
 	private const NOTICE_QUERY_ARG = 'xalantis_notice';
@@ -38,6 +44,12 @@ final class SettingsPage {
 	private const NOTICE_KEY_DELETED = 'key_deleted';
 
 	private const NOTICE_INVALID_KEY = 'invalid_key';
+
+	private const NOTICE_CONNECTION_VERIFIED = 'connection_verified';
+
+	private const NOTICE_CONNECTION_REJECTED = 'connection_rejected';
+
+	private const NOTICE_CONNECTION_UNREACHABLE = 'connection_unreachable';
 
 	/**
 	 * Rendered size of the logo, matching the 1500x402.62 viewBox of the SVG.
@@ -75,18 +87,43 @@ final class SettingsPage {
 	private string $api_base_url;
 
 	/**
+	 * Probe used to verify the connection against GET /api/v1/connection.
+	 *
+	 * @var ConnectionProbe|null
+	 */
+	private ?ConnectionProbe $connection_probe;
+
+	/**
+	 * Callback returning an ApiClient for the current key, or null.
+	 *
+	 * @var Closure|null
+	 */
+	private ?Closure $api_client_provider;
+
+	/**
 	 * Builds the screen.
 	 *
-	 * @param CredentialStore $credential_store Source of truth for the API key.
-	 * @param string          $plugin_basename  Plugin basename, for the plugins list link.
-	 * @param string          $logo_url         URL of the Xalantis logo.
-	 * @param string          $api_base_url     Xalantis instance the plugin talks to.
+	 * @param CredentialStore      $credential_store    Source of truth for the API key.
+	 * @param string               $plugin_basename     Plugin basename, for the plugins list link.
+	 * @param string               $logo_url            URL of the Xalantis logo.
+	 * @param string               $api_base_url        Xalantis instance the plugin talks to.
+	 * @param ConnectionProbe|null $connection_probe    Probe for GET /api/v1/connection.
+	 * @param Closure|null         $api_client_provider Returns an ApiClient for the active key.
 	 */
-	public function __construct( CredentialStore $credential_store, string $plugin_basename, string $logo_url, string $api_base_url ) {
-		$this->credential_store = $credential_store;
-		$this->plugin_basename  = $plugin_basename;
-		$this->logo_url         = $logo_url;
-		$this->api_base_url     = $api_base_url;
+	public function __construct(
+		CredentialStore $credential_store,
+		string $plugin_basename,
+		string $logo_url,
+		string $api_base_url,
+		?ConnectionProbe $connection_probe = null,
+		?Closure $api_client_provider = null
+	) {
+		$this->credential_store    = $credential_store;
+		$this->plugin_basename     = $plugin_basename;
+		$this->logo_url            = $logo_url;
+		$this->api_base_url        = $api_base_url;
+		$this->connection_probe    = $connection_probe;
+		$this->api_client_provider = $api_client_provider;
 	}
 
 	/**
@@ -96,6 +133,7 @@ final class SettingsPage {
 		add_action( 'admin_menu', array( $this, 'add_admin_menu' ) );
 		add_action( 'admin_post_' . self::SAVE_ACTION, array( $this, 'handle_save' ) );
 		add_action( 'admin_post_' . self::DELETE_ACTION, array( $this, 'handle_delete' ) );
+		add_action( 'admin_post_' . self::TEST_CONNECTION_ACTION, array( $this, 'handle_test_connection' ) );
 		add_filter( 'plugin_action_links_' . $this->plugin_basename, array( $this, 'add_settings_link' ) );
 		add_filter( 'removable_query_args', array( $this, 'add_removable_query_arg' ) );
 	}
@@ -142,7 +180,7 @@ final class SettingsPage {
 	}
 
 	/**
-	 * Saves the submitted API key.
+	 * Saves the submitted API key and probes GET /api/v1/connection when available.
 	 */
 	public function handle_save(): void {
 		$this->ensure_current_user_can_manage();
@@ -159,18 +197,36 @@ final class SettingsPage {
 		}
 
 		$this->credential_store->save_api_key( $submitted_api_key );
-		$this->redirect_with_notice( self::NOTICE_KEY_SAVED );
+
+		$probe_notice = $this->probe_current_connection( self::NOTICE_KEY_SAVED );
+		$this->redirect_with_notice( $probe_notice );
 	}
 
 	/**
-	 * Removes the API key saved in the database.
+	 * Removes the API key saved in the database and clears the connection report.
 	 */
 	public function handle_delete(): void {
 		$this->ensure_current_user_can_manage();
 		check_admin_referer( self::DELETE_ACTION );
 
 		$this->credential_store->delete_api_key();
+
+		if ( null !== $this->connection_probe ) {
+			$this->connection_probe->clear();
+		}
+
 		$this->redirect_with_notice( self::NOTICE_KEY_DELETED );
+	}
+
+	/**
+	 * Probes GET /api/v1/connection with the active API key.
+	 */
+	public function handle_test_connection(): void {
+		$this->ensure_current_user_can_manage();
+		check_admin_referer( self::TEST_CONNECTION_ACTION );
+
+		$probe_notice = $this->probe_current_connection( self::NOTICE_CONNECTION_VERIFIED );
+		$this->redirect_with_notice( $probe_notice );
 	}
 
 	/**
@@ -182,6 +238,7 @@ final class SettingsPage {
 		}
 
 		$status = $this->credential_store->status();
+		$report = null !== $this->connection_probe ? $this->connection_probe->stored_report() : null;
 		?>
 		<div class="wrap">
 			<h1>
@@ -199,6 +256,14 @@ final class SettingsPage {
 			<?php $this->render_api_base_url_override(); ?>
 
 			<?php
+			if ( null !== $report && ( CredentialStore::STATUS_STORED === $status || CredentialStore::STATUS_CONSTANT === $status ) ) {
+				$this->render_connection_report( $report );
+			}
+
+			if ( CredentialStore::STATUS_STORED === $status || CredentialStore::STATUS_CONSTANT === $status ) {
+				$this->render_test_connection_form();
+			}
+
 			if ( CredentialStore::STATUS_CONSTANT !== $status ) {
 				$this->render_save_form();
 			}
@@ -208,6 +273,102 @@ final class SettingsPage {
 			}
 			?>
 		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the organisation, key metadata, active modules and support widget readiness.
+	 *
+	 * @param ConnectionReport $report Latest connection probe report.
+	 */
+	private function render_connection_report( ConnectionReport $report ): void {
+		$scopes  = $report->api_key_scopes();
+		$modules = $report->active_modules();
+		?>
+		<table class="form-table" role="presentation">
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Organisation', 'xalantis' ); ?></th>
+				<td><strong><?php echo esc_html( $report->tenant_name() ); ?></strong></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Key name', 'xalantis' ); ?></th>
+				<td><?php echo esc_html( $report->api_key_name() ); ?></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Granted scopes', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( array() === $scopes ) {
+						esc_html_e( 'None', 'xalantis' );
+					} else {
+						echo esc_html( implode( ', ', $scopes ) );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Active modules', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( array() === $modules ) {
+						esc_html_e( 'None', 'xalantis' );
+					} else {
+						echo esc_html( implode( ', ', $modules ) );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Support widget', 'xalantis' ); ?></th>
+				<td><?php $this->render_support_widget_status( $report ); ?></td>
+			</tr>
+		</table>
+		<?php
+	}
+
+	/**
+	 * Explains whether the support widget is ready or which origin must be authorised.
+	 *
+	 * @param ConnectionReport $report Latest connection probe report.
+	 */
+	private function render_support_widget_status( ConnectionReport $report ): void {
+		if ( $report->is_support_widget_embeddable() ) {
+			printf(
+				/* translators: %s: shortcode [xalantis_support_widget]. */
+				esc_html__( 'Ready to embed on this site with the %s shortcode.', 'xalantis' ),
+				'<code>[xalantis_support_widget]</code>'
+			);
+			return;
+		}
+
+		$origin = '' !== $report->site_origin() ? $report->site_origin() : home_url();
+
+		if ( $report->support_widget_available() && false === $report->support_widget_origin_allowed() ) {
+			printf(
+				/* translators: %s: site origin, for example https://www.example.com. */
+				esc_html__( 'Enabled in Xalantis, but the origin %s is not in the allowed domains of your Public Hub Support surface yet.', 'xalantis' ),
+				'<code>' . esc_html( $origin ) . '</code>'
+			);
+			return;
+		}
+
+		printf(
+			/* translators: %s: site origin, for example https://www.example.com. */
+			esc_html__( 'Not enabled yet. In Xalantis, publish your Public Hub Support surface and add %s to its allowed HTTPS origins.', 'xalantis' ),
+			'<code>' . esc_html( $origin ) . '</code>'
+		);
+	}
+
+	/**
+	 * Renders the button that probes GET /api/v1/connection on demand.
+	 */
+	private function render_test_connection_form(): void {
+		?>
+		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+			<input type="hidden" name="action" value="<?php echo esc_attr( self::TEST_CONNECTION_ACTION ); ?>" />
+			<?php wp_nonce_field( self::TEST_CONNECTION_ACTION ); ?>
+			<?php submit_button( __( 'Test the connection', 'xalantis' ), 'secondary', 'submit', false ); ?>
+		</form>
 		<?php
 	}
 
@@ -288,9 +449,12 @@ final class SettingsPage {
 		$notice_code     = sanitize_key( $raw_notice_code );
 
 		$notices = array(
-			self::NOTICE_KEY_SAVED   => array( 'success', __( 'The API key has been saved.', 'xalantis' ) ),
-			self::NOTICE_KEY_DELETED => array( 'success', __( 'The API key has been removed. This site no longer sends data to Xalantis.', 'xalantis' ) ),
-			self::NOTICE_INVALID_KEY => array( 'error', __( 'This is not a valid Xalantis API key. Copy the whole key, which starts with sk_live_.', 'xalantis' ) ),
+			self::NOTICE_KEY_SAVED              => array( 'success', __( 'The API key has been saved.', 'xalantis' ) ),
+			self::NOTICE_KEY_DELETED            => array( 'success', __( 'The API key has been removed. This site no longer sends data to Xalantis.', 'xalantis' ) ),
+			self::NOTICE_INVALID_KEY            => array( 'error', __( 'This is not a valid Xalantis API key. Copy the whole key, which starts with sk_live_.', 'xalantis' ) ),
+			self::NOTICE_CONNECTION_VERIFIED    => array( 'success', __( 'The connection to Xalantis is active.', 'xalantis' ) ),
+			self::NOTICE_CONNECTION_REJECTED    => array( 'error', __( 'Xalantis rejected this API key (invalid, expired, or inactive organisation). Check the key in Xalantis.', 'xalantis' ) ),
+			self::NOTICE_CONNECTION_UNREACHABLE => array( 'warning', __( 'Xalantis could not be reached right now. Try testing the connection again in a moment.', 'xalantis' ) ),
 		);
 
 		if ( ! isset( $notices[ $notice_code ] ) ) {
@@ -326,6 +490,35 @@ final class SettingsPage {
 			default:
 				return __( 'This site is not connected to Xalantis yet. Paste an API key to connect it.', 'xalantis' );
 		}
+	}
+
+	/**
+	 * Runs the connection probe when wired and returns the appropriate notice code.
+	 *
+	 * @param string $success_notice Notice code to return when the probe succeeds or is not wired.
+	 */
+	private function probe_current_connection( string $success_notice ): string {
+		if ( null === $this->connection_probe || null === $this->api_client_provider ) {
+			return $success_notice;
+		}
+
+		$api_client = ( $this->api_client_provider )();
+
+		if ( ! $api_client instanceof ApiClient ) {
+			return self::NOTICE_INVALID_KEY;
+		}
+
+		$result = $this->connection_probe->probe( $api_client );
+
+		if ( $result->is_successful() ) {
+			return $success_notice;
+		}
+
+		if ( 401 === $result->status_code() || 403 === $result->status_code() ) {
+			return self::NOTICE_CONNECTION_REJECTED;
+		}
+
+		return self::NOTICE_CONNECTION_UNREACHABLE;
 	}
 
 	/**

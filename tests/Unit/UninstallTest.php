@@ -3,6 +3,7 @@
 namespace Xalantis\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
+use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Settings\CredentialStore;
 use Xalantis\WordPress\Tests\TestCase;
 
@@ -16,11 +17,14 @@ final class UninstallTest extends TestCase {
 		}
 	}
 
-	public function test_uninstall_deletes_the_option_on_a_single_site(): void {
+	public function test_uninstall_deletes_the_options_on_a_single_site(): void {
 		Functions\when( 'is_multisite' )->justReturn( false );
 		Functions\expect( 'delete_option' )
 			->once()
 			->with( CredentialStore::OPTION_NAME );
+		Functions\expect( 'delete_option' )
+			->once()
+			->with( ConnectionProbe::OPTION_NAME );
 
 		require dirname( __DIR__, 2 ) . '/uninstall.php';
 	}
@@ -55,19 +59,19 @@ final class UninstallTest extends TestCase {
 			)
 			->andReturn( $second_batch );
 
-		$deleted_blog_ids = array();
+		$deleted_calls = array();
 		Functions\when( 'delete_blog_option' )->alias(
-			static function ( int $blog_id, string $option_name ) use ( &$deleted_blog_ids ): bool {
-				self::assertSame( CredentialStore::OPTION_NAME, $option_name );
-				$deleted_blog_ids[] = $blog_id;
+			static function ( int $blog_id, string $option_name ) use ( &$deleted_calls ): bool {
+				$deleted_calls[] = array( $blog_id, $option_name );
 				return true;
 			}
 		);
 
 		require dirname( __DIR__, 2 ) . '/uninstall.php';
 
-		self::assertCount( 102, $deleted_blog_ids );
-		self::assertSame( 1, $deleted_blog_ids[0] );
-		self::assertSame( 102, $deleted_blog_ids[101] );
+		self::assertCount( 204, $deleted_calls );
+		self::assertSame( array( 1, CredentialStore::OPTION_NAME ), $deleted_calls[0] );
+		self::assertSame( array( 1, ConnectionProbe::OPTION_NAME ), $deleted_calls[1] );
+		self::assertSame( array( 102, ConnectionProbe::OPTION_NAME ), $deleted_calls[203] );
 	}
 }
