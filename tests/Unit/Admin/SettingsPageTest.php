@@ -1,0 +1,304 @@
+<?php
+
+namespace Xalantis\WordPress\Tests\Unit\Admin;
+
+use Brain\Monkey\Actions;
+use Brain\Monkey\Filters;
+use Brain\Monkey\Functions;
+use RuntimeException;
+use Xalantis\WordPress\Admin\MenuIcon;
+use Xalantis\WordPress\Admin\SettingsPage;
+use Xalantis\WordPress\Security\SecretBox;
+use Xalantis\WordPress\Settings\CredentialStore;
+use Xalantis\WordPress\Tests\TestCase;
+
+final class SettingsPageTest extends TestCase {
+
+	private const VALID_API_KEY = 'sk_' . 'live_AbCdEfGhIjKlMnOpQrStUvWxYz0123Ab12';
+
+	/**
+	 * In-memory copy of the WordPress options table.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $options = array();
+
+	/**
+	 * Last URL passed to wp_safe_redirect().
+	 *
+	 * @var string|null
+	 */
+	private ?string $redirected_to = null;
+
+	protected function setUp(): void {
+		parent::setUp();
+
+		$this->options       = array();
+		$this->redirected_to = null;
+		$_POST               = array();
+		$_GET                = array();
+
+		Functions\stubTranslationFunctions();
+		Functions\stubEscapeFunctions();
+
+		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'sanitize_text_field' )->alias(
+			static function ( string $value ): string {
+				return trim( strip_tags( $value ) );
+			}
+		);
+		Functions\when( 'sanitize_key' )->alias(
+			static function ( string $key ): string {
+				return preg_replace( '/[^a-z0-9_\-]/', '', strtolower( $key ) ) ?? '';
+			}
+		);
+		Functions\when( 'admin_url' )->alias(
+			static function ( string $path = '' ): string {
+				return 'https://example.com/wp-admin/' . ltrim( $path, '/' );
+			}
+		);
+		Functions\when( 'add_query_arg' )->alias(
+			static function ( string $key, string $value, string $url ): string {
+				return $url . '&' . rawurlencode( $key ) . '=' . rawurlencode( $value );
+			}
+		);
+		Functions\when( 'wp_nonce_field' )->alias(
+			static function ( string $action ): string {
+				echo '<input type="hidden" name="_wpnonce" value="nonce-' . htmlspecialchars( $action, ENT_QUOTES ) . '" />';
+				return '';
+			}
+		);
+		Functions\when( 'submit_button' )->alias(
+			static function ( string $text ): void {
+				echo '<button type="submit">' . htmlspecialchars( $text, ENT_QUOTES ) . '</button>';
+			}
+		);
+		Functions\when( 'get_option' )->alias(
+			function ( string $option_name, $default_value = false ) {
+				return array_key_exists( $option_name, $this->options ) ? $this->options[ $option_name ] : $default_value;
+			}
+		);
+		Functions\when( 'update_option' )->alias(
+			function ( string $option_name, $value ): bool {
+				$this->options[ $option_name ] = $value;
+				return true;
+			}
+		);
+		Functions\when( 'delete_option' )->alias(
+			function ( string $option_name ): bool {
+				unset( $this->options[ $option_name ] );
+				return true;
+			}
+		);
+		Functions\when( 'wp_safe_redirect' )->alias(
+			function ( string $location ): void {
+				$this->redirected_to = $location;
+				throw new RuntimeException( 'redirected' );
+			}
+		);
+	}
+
+	protected function tearDown(): void {
+		$_POST = array();
+		$_GET  = array();
+
+		parent::tearDown();
+	}
+
+	public function test_register_wires_menu_actions_and_filters(): void {
+		$page = $this->make_page();
+
+		Actions\expectAdded( 'admin_menu' )->once()->with( array( $page, 'add_admin_menu' ) );
+		Actions\expectAdded( 'admin_post_xalantis_save_api_key' )->once()->with( array( $page, 'handle_save' ) );
+		Actions\expectAdded( 'admin_post_xalantis_delete_api_key' )->once()->with( array( $page, 'handle_delete' ) );
+		Filters\expectAdded( 'plugin_action_links_xalantis/xalantis.php' )->once()->with( array( $page, 'add_settings_link' ) );
+		Filters\expectAdded( 'removable_query_args' )->once()->with( array( $page, 'add_removable_query_arg' ) );
+
+		$page->register();
+	}
+
+	public function test_add_admin_menu_registers_top_level_page_with_brand_icon(): void {
+		$page = $this->make_page();
+
+		Functions\expect( 'add_menu_page' )
+			->once()
+			->with(
+				'Xalantis',
+				'Xalantis',
+				'manage_options',
+				SettingsPage::PAGE_SLUG,
+				array( $page, 'render' ),
+				MenuIcon::data_uri()
+			);
+
+		$page->add_admin_menu();
+	}
+
+	public function test_add_settings_link_prepends_the_settings_url(): void {
+		$links = $this->make_page()->add_settings_link( array( '<a href="deactivate">Deactivate</a>' ) );
+
+		$this->assertCount( 2, $links );
+		$this->assertSame( '<a href="https://example.com/wp-admin/admin.php?page=xalantis">Settings</a>', $links[0] );
+	}
+
+	public function test_add_removable_query_arg_registers_the_notice_parameter(): void {
+		$removable = $this->make_page()->add_removable_query_arg( array( 'updated' ) );
+
+		$this->assertSame( array( 'updated', 'xalantis_notice' ), $removable );
+	}
+
+	public function test_handle_save_denies_users_without_manage_options_capability(): void {
+		Functions\when( 'current_user_can' )->justReturn( false );
+		Functions\expect( 'wp_die' )
+			->once()
+			->andReturnUsing(
+				static function ( string $message, string $title, array $args ): void {
+					throw new RuntimeException( $message . ':' . $args['response'] );
+				}
+			);
+
+		$this->expectException( RuntimeException::class );
+		$this->expectExceptionMessage( 'You are not allowed to manage the Xalantis connection.:403' );
+
+		$this->make_page()->handle_save();
+	}
+
+	public function test_handle_save_rejects_a_malformed_key_and_redirects_with_invalid_key_notice(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'check_admin_referer' )->once()->with( 'xalantis_save_api_key' );
+
+		$_POST['xalantis_api_key'] = 'not-a-valid-key';
+
+		try {
+			$this->make_page()->handle_save();
+			$this->fail( 'Expected redirect exception.' );
+		} catch ( RuntimeException $exception ) {
+			$this->assertSame( 'redirected', $exception->getMessage() );
+		}
+
+		$this->assertSame(
+			'https://example.com/wp-admin/admin.php?page=xalantis&xalantis_notice=invalid_key',
+			$this->redirected_to
+		);
+		$this->assertArrayNotHasKey( CredentialStore::OPTION_NAME, $this->options );
+	}
+
+	public function test_handle_save_encrypts_a_valid_key_and_redirects_with_saved_notice(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'check_admin_referer' )->once()->with( 'xalantis_save_api_key' );
+
+		$_POST['xalantis_api_key'] = '  ' . self::VALID_API_KEY . '  ';
+		$store                     = $this->make_store();
+
+		try {
+			$this->make_page( $store )->handle_save();
+			$this->fail( 'Expected redirect exception.' );
+		} catch ( RuntimeException $exception ) {
+			$this->assertSame( 'redirected', $exception->getMessage() );
+		}
+
+		$this->assertSame(
+			'https://example.com/wp-admin/admin.php?page=xalantis&xalantis_notice=key_saved',
+			$this->redirected_to
+		);
+		$this->assertSame( self::VALID_API_KEY, $store->api_key() );
+	}
+
+	public function test_handle_delete_removes_the_saved_key_and_redirects_with_deleted_notice(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		Functions\expect( 'check_admin_referer' )->once()->with( 'xalantis_delete_api_key' );
+
+		$store = $this->make_store();
+		$store->save_api_key( self::VALID_API_KEY );
+
+		try {
+			$this->make_page( $store )->handle_delete();
+			$this->fail( 'Expected redirect exception.' );
+		} catch ( RuntimeException $exception ) {
+			$this->assertSame( 'redirected', $exception->getMessage() );
+		}
+
+		$this->assertSame(
+			'https://example.com/wp-admin/admin.php?page=xalantis&xalantis_notice=key_deleted',
+			$this->redirected_to
+		);
+		$this->assertNull( $store->api_key() );
+	}
+
+	public function test_render_outputs_nothing_when_user_lacks_capability(): void {
+		Functions\when( 'current_user_can' )->justReturn( false );
+
+		$html = $this->render_page( $this->make_page() );
+
+		$this->assertSame( '', $html );
+	}
+
+	public function test_render_shows_save_form_and_hide_delete_form_when_key_is_missing(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$html = $this->render_page( $this->make_page() );
+
+		$this->assertStringContainsString( 'This site is not connected to Xalantis yet.', $html );
+		$this->assertStringContainsString( 'name="action" value="xalantis_save_api_key"', $html );
+		$this->assertStringNotContainsString( 'name="action" value="xalantis_delete_api_key"', $html );
+		$this->assertStringNotContainsString( 'XALANTIS_API_BASE_URL', $html );
+	}
+
+	public function test_render_shows_masked_key_and_both_forms_when_key_is_stored(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$_GET['xalantis_notice'] = 'key_saved';
+
+		$store = $this->make_store();
+		$store->save_api_key( self::VALID_API_KEY );
+
+		$html = $this->render_page( $this->make_page( $store, 'http://xalantis-application.test' ) );
+
+		$this->assertStringContainsString( 'notice-success', $html );
+		$this->assertStringContainsString( 'The API key has been saved.', $html );
+		$this->assertStringContainsString( 'This site uses the API key sk_live_••••Ab12.', $html );
+		$this->assertStringContainsString( 'http://xalantis-application.test', $html );
+		$this->assertStringContainsString( 'name="action" value="xalantis_save_api_key"', $html );
+		$this->assertStringContainsString( 'name="action" value="xalantis_delete_api_key"', $html );
+	}
+
+	public function test_render_hides_both_forms_when_key_is_defined_by_constant(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$store = new CredentialStore( new SecretBox( str_repeat( 'k', 64 ) ), self::VALID_API_KEY );
+		$html  = $this->render_page( $this->make_page( $store ) );
+
+		$this->assertStringContainsString( 'This site uses the API key defined in wp-config.php (sk_live_••••Ab12).', $html );
+		$this->assertStringNotContainsString( 'name="action" value="xalantis_save_api_key"', $html );
+		$this->assertStringNotContainsString( 'name="action" value="xalantis_delete_api_key"', $html );
+	}
+
+	public function test_render_explains_unreadable_key_and_shows_both_forms(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$this->options[ CredentialStore::OPTION_NAME ] = 'v1:unreadable';
+		$html                                          = $this->render_page( $this->make_page() );
+
+		$this->assertStringContainsString( 'The saved API key can no longer be read', $html );
+		$this->assertStringContainsString( 'name="action" value="xalantis_save_api_key"', $html );
+		$this->assertStringContainsString( 'name="action" value="xalantis_delete_api_key"', $html );
+	}
+
+	private function make_store(): CredentialStore {
+		return new CredentialStore( new SecretBox( str_repeat( 'k', 64 ) ), null );
+	}
+
+	private function make_page( ?CredentialStore $store = null, string $api_base_url = 'https://xalantis.com' ): SettingsPage {
+		return new SettingsPage(
+			$store ?? $this->make_store(),
+			'xalantis/xalantis.php',
+			'https://example.com/wp-content/plugins/xalantis/assets/images/xalantis-logo.svg',
+			$api_base_url
+		);
+	}
+
+	private function render_page( SettingsPage $page ): string {
+		ob_start();
+		$page->render();
+		return (string) ob_get_clean();
+	}
+}
