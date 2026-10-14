@@ -16,19 +16,18 @@ Connect your WordPress site to Xalantis: support widget, newsletter sign-ups and
 
 This plugin connects your WordPress site to your Xalantis organisation.
 
-This first version provides the secure connection to Xalantis:
+This version provides:
 
-* Paste an API key once in the Xalantis menu.
-* The key is encrypted in the database with the security keys of your site, never displayed again, and can be removed at any time.
-* For stronger security, the key can instead be defined in wp-config.php.
-
-Upcoming versions add the support widget, newsletter sign-ups with double opt-in, and contact forms delivered to your Service Desk or CRM.
+* **Verified connection to Xalantis**: paste an API key once in the Xalantis menu (or define `XALANTIS_API_KEY` in `wp-config.php`). The plugin verifies the key against your organisation, checks active modules, scopes and allowed origins, and encrypts the key in the database with your site security keys.
+* **Support widget (`[xalantis_support_widget]` / `xalantis/support-widget`)**: embed the public support widget of your Xalantis Service Desk on any page or post once your WordPress site origin is authorised in Xalantis.
+* **Newsletter sign-up with double opt-in (`[xalantis_newsletter]` / `xalantis/newsletter`)**: collect newsletter subscription requests delivered to your Xalantis CRM (`crm:collect` scope) with built-in honeypot protection and confirmation emails handled by Xalantis.
 
 == Installation ==
 
 1. Install and activate the plugin.
-2. In Xalantis, open Settings, Developers, API keys and create a key that only has the permissions this site needs.
-3. In WordPress, open the Xalantis menu and paste the key.
+2. In Xalantis, open Settings, Developers, API keys and create a key that only has the permissions this site needs (for example `crm:collect` for newsletter sign-ups).
+3. In WordPress, open the Xalantis menu and paste the key. The plugin automatically tests the connection and displays the readiness of each feature.
+4. Add the `[xalantis_support_widget]` or `[xalantis_newsletter]` shortcodes (or the Xalantis blocks in the block editor) to your pages.
 
 To keep the key out of the database, add this line to wp-config.php instead:
 
@@ -46,16 +45,18 @@ The saved API key can no longer be decrypted. The settings screen tells you so: 
 
 = What is removed when I delete the plugin? =
 
-Deleting the plugin from the Plugins screen removes the saved API key. Deactivating it keeps the key.
+Deleting the plugin from the Plugins screen removes the saved API key and the cached connection report. Deactivating it keeps them.
 
 == External services ==
 
-This plugin connects to the Xalantis API, operated by Wazmine SARL, to deliver the information collected on your site to your Xalantis organisation.
+This plugin connects to the Xalantis API, operated by Wazmine SARL, to verify your organisation connection and deliver the information collected on your site to your Xalantis organisation.
 
 * Service: Xalantis API, `https://xalantis.com/api/v1/`.
-* When: only after a site administrator has saved an API key, and only when a plugin feature needs it.
-* Data sent with every request: the API key of your organisation, and the address of your site and the plugin version in the User-Agent header.
-* Data sent by each feature: in version 0.1.0, no feature sends visitor data yet. Each feature added later will be listed here with the data it sends.
+* When: only after a site administrator has configured an API key, and only when an administrator tests the connection or a visitor uses a Xalantis feature on the site.
+* Data sent with every API request: the API key of your organisation, and the address of your site and the plugin version in the User-Agent header.
+* Connection verification (`GET /api/v1/connection`): sends the origin (`scheme://host[:port]`) of your WordPress site when an administrator saves or tests the API key in the WordPress admin.
+* Support widget (`[xalantis_support_widget]`): embeds an `<iframe>` loaded from your Xalantis organisation widget URL (`https://xalantis.com/widget/support/...`) on pages where you place the shortcode or block. Visitors who interact with the iframe communicate directly with Xalantis.
+* Newsletter sign-up (`[xalantis_newsletter]`): sends the email address entered by the visitor (`POST /api/v1/marketing/subscription-requests`) when they submit the newsletter form so Xalantis can send the double opt-in confirmation email.
 
 Terms of use: https://xalantis.com/legal/cgu
 Privacy policy: https://xalantis.com/legal/confidentialite
@@ -64,3 +65,6 @@ Privacy policy: https://xalantis.com/legal/confidentialite
 
 = 0.1.0 =
 * Secure connection to Xalantis with an encrypted API key or a wp-config.php constant.
+* Live connection probe (`GET /api/v1/connection`) displaying organisation details, active modules, scopes and origin allowlist readiness.
+* Support widget shortcode (`[xalantis_support_widget]`) and block (`xalantis/support-widget`).
+* Double opt-in newsletter sign-up shortcode (`[xalantis_newsletter]`) and block (`xalantis/newsletter`).

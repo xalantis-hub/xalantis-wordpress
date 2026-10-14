@@ -6,7 +6,10 @@ The user-facing description, installation steps and data disclosure live in [`re
 
 ## Status
 
-`0.1.0` delivers the foundation: secure API key storage and the HTTP client. Product features (support widget, newsletter, contact forms) come next.
+`0.1.0` delivers the complete foundation and initial integrations:
+- Secure API key storage (libsodium encryption at rest or `XALANTIS_API_KEY` constant) and live connection probing (`GET /api/v1/connection`).
+- Public support widget embedding via the `[xalantis_support_widget]` shortcode and `xalantis/support-widget` dynamic block.
+- Double opt-in newsletter sign-up form via the `[xalantis_newsletter]` shortcode and `xalantis/newsletter` dynamic block (`POST /api/v1/marketing/subscription-requests`).
 
 ## Requirements
 
@@ -26,8 +29,14 @@ assets/images/                Xalantis logo shown in the admin
 src/
   autoload.php                PSR-4 autoloader (Xalantis\WordPress\)
   Plugin.php                  Composition root: services and hooks
-  Admin/SettingsPage.php      Xalantis admin screen
+  Admin/SettingsPage.php      Xalantis admin screen & readiness overview
   Admin/MenuIcon.php          Xalantis mark used as menu icon
+  Connection/
+    ConnectionProbe.php       Probes GET /api/v1/connection & caches report
+    ConnectionReport.php      Immutable snapshot of tenant, scopes & widget status
+  Frontend/
+    SupportWidgetShortcode.php [xalantis_support_widget] shortcode & block
+    NewsletterForm.php        [xalantis_newsletter] shortcode, block & POST handler
   Http/ApiClient.php          Thin client over wp_remote_request()
   Http/ApiResult.php          Mapping of the Xalantis response envelope
   Security/SecretBox.php      libsodium encryption keyed by the site salts
