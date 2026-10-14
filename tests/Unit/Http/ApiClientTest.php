@@ -28,12 +28,6 @@ final class ApiClientTest extends TestCase {
 				return $value instanceof \WP_Error;
 			}
 		);
-		Functions\when( 'add_query_arg' )->alias(
-			static function ( array $query_parameters, string $url ): string {
-				return $url . '?' . http_build_query( $query_parameters );
-			}
-		);
-		Functions\when( 'rawurlencode_deep' )->returnArg();
 		Functions\when( 'wp_remote_retrieve_response_code' )->alias(
 			static function ( array $response ): int {
 				return $response['response']['code'];
@@ -70,13 +64,39 @@ final class ApiClientTest extends TestCase {
 		$this->assertSame( 'xalantis-wordpress/test', $request_args['user-agent'] );
 	}
 
-	public function test_a_get_drops_null_query_parameters(): void {
+	public function test_a_get_encodes_query_parameters_with_rfc3986_and_drops_null_values(): void {
 		$this->respond_with( 200, '{"success":true,"data":[],"message":null}' );
 
-		$this->client()->get( '/knowledge', array( 'search' => 'facture', 'category' => null ) );
+		$this->client()->get(
+			'/knowledge',
+			array(
+				'search'   => 'facture réglée',
+				'category' => null,
+				'featured' => false,
+				'page'     => 2,
+			)
+		);
 
-		$this->assertSame( 'https://xalantis.com/api/v1/knowledge?search=facture', $this->last_request['url'] );
+		$this->assertSame(
+			'https://xalantis.com/api/v1/knowledge?search=facture%20r%C3%A9gl%C3%A9e&featured=0&page=2',
+			$this->last_request['url']
+		);
 		$this->assertSame( 'GET', $this->last_request['args']['method'] );
+	}
+
+	public function test_a_post_refuses_an_empty_idempotency_key(): void {
+		Functions\expect( 'wp_remote_request' )->never();
+		$this->expectException( \InvalidArgumentException::class );
+
+		$this->client()->post( 'marketing/subscription-requests', array( 'email' => 'awa@example.com' ), '   ' );
+	}
+
+	public function test_a_post_refuses_an_unencodable_json_body(): void {
+		Functions\when( 'wp_json_encode' )->justReturn( false );
+		Functions\expect( 'wp_remote_request' )->never();
+		$this->expectException( \InvalidArgumentException::class );
+
+		$this->client()->post( 'marketing/subscription-requests', array( 'email' => "\xB1\x31" ), 'idempotency-key-1' );
 	}
 
 	public function test_it_exposes_the_xalantis_error_code(): void {

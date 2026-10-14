@@ -14,16 +14,30 @@ final class ApiResultTest extends TestCase {
 		$this->assertFalse( $result->is_retryable() );
 		$this->assertSame( array( 'status' => 'pending_confirmation' ), $result->data() );
 		$this->assertNull( $result->error_code() );
+		$this->assertNull( $result->error_details() );
 	}
 
-	public function test_it_maps_an_error_envelope(): void {
+	public function test_it_maps_a_204_no_content_response_as_successful(): void {
+		$result = ApiResult::from_http_response( 204, null, null );
+
+		$this->assertTrue( $result->is_successful() );
+		$this->assertFalse( $result->is_retryable() );
+		$this->assertSame( 204, $result->status_code() );
+		$this->assertNull( $result->data() );
+		$this->assertNull( $result->error_code() );
+	}
+
+	public function test_it_maps_an_error_envelope_with_details(): void {
 		$result = ApiResult::from_http_response(
-			403,
+			422,
 			array(
 				'success' => false,
 				'error'   => array(
-					'code'    => 'API_KEY_SCOPE_DENIED',
-					'message' => 'This API key does not have the required permission.',
+					'code'    => 'VALIDATION_ERROR',
+					'message' => 'The given data was invalid.',
+					'details' => array(
+						'email' => array( 'The email field must be a valid email address.' ),
+					),
 				),
 			),
 			null
@@ -31,9 +45,23 @@ final class ApiResultTest extends TestCase {
 
 		$this->assertFalse( $result->is_successful() );
 		$this->assertFalse( $result->is_retryable() );
-		$this->assertSame( 403, $result->status_code() );
-		$this->assertSame( 'API_KEY_SCOPE_DENIED', $result->error_code() );
-		$this->assertSame( 'This API key does not have the required permission.', $result->error_message() );
+		$this->assertSame( 422, $result->status_code() );
+		$this->assertSame( 'VALIDATION_ERROR', $result->error_code() );
+		$this->assertSame( 'The given data was invalid.', $result->error_message() );
+		$this->assertSame(
+			array( 'email' => array( 'The email field must be a valid email address.' ) ),
+			$result->error_details()
+		);
+	}
+
+	public function test_it_flags_an_unexpected_redirect_without_retrying(): void {
+		$result = ApiResult::from_http_response( 301, null, null );
+
+		$this->assertFalse( $result->is_successful() );
+		$this->assertFalse( $result->is_retryable() );
+		$this->assertSame( 301, $result->status_code() );
+		$this->assertSame( ApiResult::UNEXPECTED_REDIRECT_CODE, $result->error_code() );
+		$this->assertNotNull( $result->error_message() );
 	}
 
 	public function test_a_success_flag_with_an_error_status_is_not_a_success(): void {
@@ -60,9 +88,10 @@ final class ApiResultTest extends TestCase {
 	 */
 	public function invalid_bodies(): array {
 		return array(
-			'html error page' => array( null ),
-			'bare list'       => array( array( 1, 2 ) ),
-			'no success flag' => array( array( 'data' => array() ) ),
+			'html error page'      => array( null ),
+			'bare list'            => array( array( 1, 2 ) ),
+			'no success flag'      => array( array( 'data' => array() ) ),
+			'non-bool success flag' => array( array( 'success' => 'true', 'data' => array() ) ),
 		);
 	}
 

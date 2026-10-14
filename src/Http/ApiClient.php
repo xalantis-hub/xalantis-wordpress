@@ -75,7 +75,7 @@ final class ApiClient {
 		);
 
 		if ( array() !== $query_parameters ) {
-			$url = add_query_arg( rawurlencode_deep( $query_parameters ), $url );
+			$url .= '?' . http_build_query( $query_parameters, '', '&', PHP_QUERY_RFC3986 );
 		}
 
 		return $this->send( 'GET', $url, array() );
@@ -87,8 +87,20 @@ final class ApiClient {
 	 * @param string               $path            Path relative to /api/v1/.
 	 * @param array<string, mixed> $body            JSON body.
 	 * @param string               $idempotency_key Stable key reused on every retry of the same submission.
+	 *
+	 * @throws \InvalidArgumentException When the idempotency key is empty or the body cannot be encoded as JSON.
 	 */
 	public function post( string $path, array $body, string $idempotency_key ): ApiResult {
+		if ( '' === trim( $idempotency_key ) ) {
+			throw new \InvalidArgumentException( 'An idempotency key is required for POST requests.' );
+		}
+
+		$encoded_body = wp_json_encode( $body );
+
+		if ( false === $encoded_body ) {
+			throw new \InvalidArgumentException( 'The request body could not be encoded as JSON.' );
+		}
+
 		return $this->send(
 			'POST',
 			$this->endpoint_url( $path ),
@@ -97,7 +109,7 @@ final class ApiClient {
 					'Content-Type'    => 'application/json',
 					'Idempotency-Key' => $idempotency_key,
 				),
-				'body'    => (string) wp_json_encode( $body ),
+				'body'    => $encoded_body,
 			)
 		);
 	}
