@@ -43,7 +43,9 @@ final class PluginTest extends TestCase {
 
 	public function test_register_hooks_skips_admin_screens_on_the_front_end(): void {
 		Functions\when( 'is_admin' )->justReturn( false );
+		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\expect( 'wp_salt' )->never();
+		Functions\expect( 'add_shortcode' )->twice();
 		Actions\expectAdded( 'admin_menu' )->never();
 
 		Plugin::boot( '/plugins/xalantis/xalantis.php' );
@@ -54,15 +56,18 @@ final class PluginTest extends TestCase {
 
 	public function test_register_hooks_registers_settings_page_in_admin(): void {
 		Functions\when( 'is_admin' )->justReturn( true );
+		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\when( 'wp_salt' )->justReturn( str_repeat( 's', 32 ) );
 		Functions\when( 'plugin_basename' )->justReturn( 'xalantis/xalantis.php' );
 		Functions\when( 'plugins_url' )->justReturn( 'https://example.com/wp-content/plugins/xalantis/assets/images/xalantis-logo.svg' );
+		Functions\expect( 'add_shortcode' )->twice();
 
 		Actions\expectAdded( 'admin_menu' )->once();
 		Actions\expectAdded( 'admin_post_xalantis_save_api_key' )->once();
 		Actions\expectAdded( 'admin_post_xalantis_delete_api_key' )->once();
+		Actions\expectAdded( 'admin_post_xalantis_test_connection' )->once();
 		Filters\expectAdded( 'plugin_action_links_xalantis/xalantis.php' )->once();
-		Filters\expectAdded( 'removable_query_args' )->once();
+		Filters\expectAdded( 'removable_query_args' )->twice();
 
 		Plugin::boot( '/plugins/xalantis/xalantis.php' );
 		Plugin::instance()->register_hooks();

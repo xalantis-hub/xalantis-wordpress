@@ -7,7 +7,11 @@
 
 namespace Xalantis\WordPress;
 
+use Closure;
 use Xalantis\WordPress\Admin\SettingsPage;
+use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Frontend\NewsletterForm;
+use Xalantis\WordPress\Frontend\SupportWidgetShortcode;
 use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Security\SecretBox;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
@@ -40,6 +44,13 @@ final class Plugin {
 	 * @var CredentialStore|null
 	 */
 	private ?CredentialStore $credential_store = null;
+
+	/**
+	 * Lazily built connection probe.
+	 *
+	 * @var ConnectionProbe|null
+	 */
+	private ?ConnectionProbe $connection_probe = null;
 
 	/**
 	 * Builds the plugin.
@@ -90,6 +101,17 @@ final class Plugin {
 	}
 
 	/**
+	 * Probe for GET /api/v1/connection.
+	 */
+	public function connection_probe(): ConnectionProbe {
+		if ( null === $this->connection_probe ) {
+			$this->connection_probe = new ConnectionProbe( home_url( '/' ) );
+		}
+
+		return $this->connection_probe;
+	}
+
+	/**
 	 * API client for the connected organisation, or null when the site is not connected.
 	 */
 	public function api_client(): ?ApiClient {
@@ -119,12 +141,19 @@ final class Plugin {
 	 * Hooked on plugins_loaded by boot(); not meant to be called directly.
 	 */
 	public function register_hooks(): void {
+		$api_client_provider = Closure::fromCallable( array( $this, 'api_client' ) );
+
+		( new SupportWidgetShortcode( $this->connection_probe() ) )->register();
+		( new NewsletterForm( $api_client_provider ) )->register();
+
 		if ( is_admin() ) {
 			( new SettingsPage(
 				$this->credential_store(),
 				plugin_basename( $this->plugin_file ),
 				plugins_url( 'assets/images/xalantis-logo.svg', $this->plugin_file ),
-				$this->api_base_url()
+				$this->api_base_url(),
+				$this->connection_probe(),
+				$api_client_provider
 			) )->register();
 		}
 	}
