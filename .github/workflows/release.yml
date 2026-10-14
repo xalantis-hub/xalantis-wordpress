@@ -27,6 +27,16 @@ jobs:
           test "${tag_version}" = "${constant_version}"
           test "${tag_version}" = "${stable_tag}"
 
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer:v2
+
+      - run: composer install --no-interaction --no-progress --prefer-dist
+
+      - run: composer check
+
       - run: bin/build-zip.sh
 
       - uses: softprops/action-gh-release@v2
@@ -44,7 +54,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: 10up/action-wordpress-plugin-deploy@stable
+      - uses: 10up/action-wordpress-plugin-deploy@v2.2.0
         env:
           SVN_USERNAME: ${{ secrets.SVN_USERNAME }}
           SVN_PASSWORD: ${{ secrets.SVN_PASSWORD }}
