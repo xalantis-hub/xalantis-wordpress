@@ -45,6 +45,7 @@
 
 	function defineXalantisBlock( config ) {
 		registerBlockType( config.name, {
+			apiVersion: 3,
 			title: config.title,
 			description: config.description,
 			category: 'xalantis',

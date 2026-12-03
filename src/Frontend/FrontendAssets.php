@@ -52,9 +52,42 @@ final class FrontendAssets {
 	 * Hooks asset and block-category registration into WordPress.
 	 */
 	public function register(): void {
+		add_action( 'init', array( $this, 'register_shared_handles' ), 5 );
 		add_action( 'wp_enqueue_scripts', array( $this, 'register_public_assets' ), 5 );
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue_block_editor_assets' ) );
 		add_filter( 'block_categories_all', array( $this, 'register_block_category' ), 10, 1 );
+	}
+
+	/**
+	 * Registers style and script handles early on init so block.json manifests resolve them in both front-end and iframe editor.
+	 */
+	public function register_shared_handles(): void {
+		if ( function_exists( 'wp_register_style' ) ) {
+			wp_register_style(
+				self::STYLE_HANDLE,
+				plugins_url( 'assets/css/frontend.css', $this->plugin_file ),
+				array(),
+				XALANTIS_PLUGIN_VERSION
+			);
+		}
+
+		if ( function_exists( 'wp_register_script' ) ) {
+			wp_register_script(
+				self::SCRIPT_HANDLE,
+				plugins_url( 'assets/js/frontend.js', $this->plugin_file ),
+				array(),
+				XALANTIS_PLUGIN_VERSION,
+				true
+			);
+
+			wp_register_script(
+				self::BLOCKS_EDITOR_HANDLE,
+				plugins_url( 'assets/js/blocks-editor.js', $this->plugin_file ),
+				array( 'wp-blocks', 'wp-element', 'wp-block-editor', 'wp-components', 'wp-server-side-render', 'wp-i18n' ),
+				XALANTIS_PLUGIN_VERSION,
+				true
+			);
+		}
 	}
 
 	/**

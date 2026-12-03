@@ -181,7 +181,7 @@ final class LiveChatInjector {
 			: __( 'Chat with us', 'xalantis' );
 
 		return sprintf(
-			'<button type="button" class="xalantis-button xalantis-livechat-trigger" data-xalantis-open-chat="1">%s</button>',
+			'<div class="xalantis-block-wrap"><button type="button" class="xalantis-button xalantis-livechat-trigger" data-xalantis-open-chat="1">%s</button></div>',
 			esc_html( $label )
 		);
 	}

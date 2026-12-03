@@ -134,10 +134,10 @@ final class StatusBadgeShortcode {
 		$status_url = $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/status';
 
 		return sprintf(
-			'<a class="xalantis-status-badge xalantis-status-%1$s" href="%2$s" target="_blank" rel="noopener noreferrer">'
+			'<div class="xalantis-block-wrap"><a class="xalantis-status-badge xalantis-status-%1$s" href="%2$s" target="_blank" rel="noopener noreferrer">'
 			. '<span class="xalantis-status-dot" aria-hidden="true"></span>'
 			. '<span class="xalantis-status-text">%3$s</span>'
-			. '</a>',
+			. '</a></div>',
 			esc_attr( $state ),
 			esc_url( $status_url ),
 			esc_html( $label )

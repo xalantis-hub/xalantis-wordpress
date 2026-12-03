@@ -1,7 +1,7 @@
 /**
  * Xalantis for WordPress — Accessible, mobile-first frontend components (8px spacing system).
  */
-.xalantis-form {
+:root {
 	--xalantis-accent: #1d4ed8;
 	--xalantis-accent-hover: #1e40af;
 	--xalantis-border: #cbd5e1;
@@ -14,11 +14,18 @@
 	--xalantis-error-bg: #fef2f2;
 	--xalantis-error-border: #dc2626;
 	--xalantis-error-text: #991b1b;
+}
+
+.xalantis-block-wrap {
+	margin: 12px 0;
+}
+
+.xalantis-form {
 	box-sizing: border-box;
 	max-width: 640px;
 	margin: 16px 0;
 	font-family: inherit;
-	color: var(--xalantis-text);
+	color: var(--xalantis-text, #0f172a);
 }
 
 .xalantis-form *,
@@ -106,7 +113,9 @@
 	margin: 16px 0 0;
 }
 
-.xalantis-button {
+.xalantis-button,
+a.xalantis-button,
+button.xalantis-button {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -115,7 +124,7 @@
 	padding: 8px 20px;
 	border: 0;
 	border-radius: 8px;
-	background: var(--xalantis-accent);
+	background-color: var(--xalantis-accent, #1d4ed8);
 	color: #ffffff;
 	font: inherit;
 	font-size: 0.9375rem;
@@ -126,8 +135,10 @@
 	transition: background-color 150ms ease;
 }
 
-.xalantis-button:hover {
-	background: var(--xalantis-accent-hover);
+.xalantis-button:hover,
+a.xalantis-button:hover,
+button.xalantis-button:hover {
+	background-color: var(--xalantis-accent-hover, #1e40af);
 	color: #ffffff;
 }
 

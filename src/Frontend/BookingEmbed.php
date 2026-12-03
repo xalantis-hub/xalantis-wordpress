@@ -141,12 +141,12 @@ final class BookingEmbed {
 				: $title;
 
 			return sprintf(
-				'<button type="button" class="xalantis-button" data-xalantis-booking-target="%1$s">%2$s</button>'
+				'<div class="xalantis-block-wrap"><button type="button" class="xalantis-button" data-xalantis-booking-target="%1$s">%2$s</button>'
 				. '<dialog id="%1$s" class="xalantis-booking-dialog" aria-label="%3$s">'
 				. '<div class="xalantis-booking-dialog-header"><strong>%3$s</strong>'
 				. '<button type="button" class="xalantis-booking-close" data-xalantis-dialog-close="1">%4$s</button></div>'
 				. '<iframe class="xalantis-embed-frame" title="%3$s" data-src="%5$s" height="%6$d"></iframe>'
-				. '</dialog>',
+				. '</dialog></div>',
 				esc_attr( $dialog_id ),
 				esc_html( $button_label ),
 				esc_attr( $title ),
