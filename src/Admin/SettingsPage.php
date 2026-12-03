@@ -101,14 +101,22 @@ final class SettingsPage {
 	private ?Closure $api_client_provider;
 
 	/**
+	 * Optional tabbed UI renderer for secondary module panels.
+	 *
+	 * @var AdminTabsRenderer|null
+	 */
+	private ?AdminTabsRenderer $tabs_renderer;
+
+	/**
 	 * Builds the screen.
 	 *
-	 * @param CredentialStore      $credential_store    Source of truth for the API key.
-	 * @param string               $plugin_basename     Plugin basename, for the plugins list link.
-	 * @param string               $logo_url            URL of the Xalantis logo.
-	 * @param string               $api_base_url        Xalantis instance the plugin talks to.
-	 * @param ConnectionProbe|null $connection_probe    Probe for GET /api/v1/connection.
-	 * @param Closure|null         $api_client_provider Returns an ApiClient for the active key.
+	 * @param CredentialStore        $credential_store    Source of truth for the API key.
+	 * @param string                 $plugin_basename     Plugin basename, for the plugins list link.
+	 * @param string                 $logo_url            URL of the Xalantis logo.
+	 * @param string                 $api_base_url        Xalantis instance the plugin talks to.
+	 * @param ConnectionProbe|null   $connection_probe    Probe for GET /api/v1/connection.
+	 * @param Closure|null           $api_client_provider Returns an ApiClient for the active key.
+	 * @param AdminTabsRenderer|null $tabs_renderer       Tabbed admin panel renderer.
 	 */
 	public function __construct(
 		CredentialStore $credential_store,
@@ -116,7 +124,8 @@ final class SettingsPage {
 		string $logo_url,
 		string $api_base_url,
 		?ConnectionProbe $connection_probe = null,
-		?Closure $api_client_provider = null
+		?Closure $api_client_provider = null,
+		?AdminTabsRenderer $tabs_renderer = null
 	) {
 		$this->credential_store    = $credential_store;
 		$this->plugin_basename     = $plugin_basename;
@@ -124,6 +133,7 @@ final class SettingsPage {
 		$this->api_base_url        = $api_base_url;
 		$this->connection_probe    = $connection_probe;
 		$this->api_client_provider = $api_client_provider;
+		$this->tabs_renderer       = $tabs_renderer;
 	}
 
 	/**
@@ -269,8 +279,9 @@ final class SettingsPage {
 			return;
 		}
 
-		$status = $this->credential_store->status();
-		$report = null !== $this->connection_probe ? $this->connection_probe->stored_report() : null;
+		$active_tab = $this->active_tab();
+		$status     = $this->credential_store->status();
+		$report     = null !== $this->connection_probe ? $this->connection_probe->stored_report() : null;
 		?>
 		<div class="wrap">
 			<h1>
@@ -281,7 +292,19 @@ final class SettingsPage {
 					alt="<?php esc_attr_e( 'Xalantis', 'xalantis' ); ?>"
 				/>
 			</h1>
-			<?php $this->render_notice(); ?>
+			<?php
+			$this->render_notice();
+
+			if ( null !== $this->tabs_renderer ) {
+				$this->render_tabs_nav( $active_tab );
+			}
+
+			if ( null !== $this->tabs_renderer && 'connection' !== $active_tab ) {
+				$this->tabs_renderer->render_tab( $active_tab );
+				echo '</div>';
+				return;
+			}
+			?>
 
 			<h2><?php esc_html_e( 'Connection', 'xalantis' ); ?></h2>
 			<p><?php echo esc_html( $this->status_message( $status ) ); ?></p>
@@ -303,13 +326,58 @@ final class SettingsPage {
 			if ( CredentialStore::STATUS_STORED === $status || CredentialStore::STATUS_UNREADABLE === $status ) {
 				$this->render_delete_form();
 			}
+
+			if ( null !== $this->tabs_renderer ) {
+				$this->tabs_renderer->render_public_slug_card();
+			}
 			?>
 		</div>
 		<?php
 	}
 
 	/**
-	 * Renders the organisation, key metadata, active modules and support widget readiness.
+	 * Renders the horizontal navigation tabs.
+	 *
+	 * @param string $active_tab Currently selected tab slug.
+	 */
+	private function render_tabs_nav( string $active_tab ): void {
+		$tabs = array(
+			'connection'  => __( 'Connection', 'xalantis' ),
+			'livechat'    => __( 'Live Chat', 'xalantis' ),
+			'forms'       => __( 'Forms & CRM', 'xalantis' ),
+			'woocommerce' => __( 'WooCommerce', 'xalantis' ),
+			'blocks'      => __( 'Blocks & Shortcodes', 'xalantis' ),
+			'diagnostics' => __( 'Webhooks & Logs', 'xalantis' ),
+		);
+		?>
+		<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Xalantis sections', 'xalantis' ); ?>">
+			<?php foreach ( $tabs as $slug => $label ) : ?>
+				<?php
+				$url     = add_query_arg( 'tab', $slug, $this->page_url() );
+				$classes = 'nav-tab' . ( $slug === $active_tab ? ' nav-tab-active' : '' );
+				?>
+				<a href="<?php echo esc_url( $url ); ?>" class="<?php echo esc_attr( $classes ); ?>">
+					<?php echo esc_html( $label ); ?>
+				</a>
+			<?php endforeach; ?>
+		</nav>
+		<?php
+	}
+
+	/**
+	 * Resolves the active navigation tab from the query string.
+	 */
+	private function active_tab(): string {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only tab selector sanitized below.
+		$raw     = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? wp_unslash( $_GET['tab'] ) : 'connection';
+		$cleaned = sanitize_key( $raw );
+		$allowed = array( 'connection', 'livechat', 'forms', 'woocommerce', 'blocks', 'diagnostics' );
+
+		return in_array( $cleaned, $allowed, true ) ? $cleaned : 'connection';
+	}
+
+	/**
+	 * Renders the organisation, key metadata, active modules and feature readiness matrix.
 	 *
 	 * @param ConnectionReport $report Latest connection probe report.
 	 */
@@ -334,6 +402,11 @@ final class SettingsPage {
 						esc_html_e( 'Does not expire', 'xalantis' );
 					} else {
 						echo esc_html( $report->api_key_expires_at() );
+						if ( $report->is_expired() ) {
+							echo ' <span class="xalantis-badge xalantis-badge--error">' . esc_html__( 'Expired', 'xalantis' ) . '</span>';
+						} elseif ( $report->expires_within_days( 14 ) ) {
+							echo ' <span class="xalantis-badge xalantis-badge--warn">' . esc_html__( 'Expires soon', 'xalantis' ) . '</span>';
+						}
 					}
 					?>
 				</td>
@@ -378,6 +451,74 @@ final class SettingsPage {
 						);
 					} else {
 						esc_html_e( 'Requires an active CRM module and the crm:collect scope on this API key.', 'xalantis' );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Contact & CRM leads', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( $report->is_crm_write_ready() ) {
+						printf(
+							/* translators: %s: shortcode [xalantis_contact_form]. */
+							esc_html__( 'Ready with %s, form bridges and WooCommerce sync.', 'xalantis' ),
+							'<code>[xalantis_contact_form]</code>'
+						);
+					} else {
+						esc_html_e( 'Requires an active CRM module and the crm:contacts:write scope.', 'xalantis' );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Service Desk tickets', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( $report->is_tickets_write_ready() ) {
+						printf(
+							/* translators: %s: shortcode [xalantis_contact_form mode="ticket"]. */
+							esc_html__( 'Ready with %s and WooCommerce SAV.', 'xalantis' ),
+							'<code>[xalantis_contact_form mode="ticket"]</code>'
+						);
+					} else {
+						esc_html_e( 'Requires an active Service Desk module and the tickets:write scope.', 'xalantis' );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Knowledge Base & FAQ', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( $report->is_knowledge_read_ready() ) {
+						printf(
+							/* translators: %s: shortcode [xalantis_kb]. */
+							esc_html__( 'Ready to render searchable FAQ & articles with %s.', 'xalantis' ),
+							'<code>[xalantis_kb]</code>'
+						);
+					} else {
+						esc_html_e( 'Requires an active Knowledge Base module and the knowledge:read scope.', 'xalantis' );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Xalantis Forms', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( $report->is_forms_read_ready() ) {
+						printf(
+							/* translators: %s: shortcode [xalantis_form]. */
+							esc_html__( 'Ready with %s or by pasting a /f/{slug} URL in Gutenberg.', 'xalantis' ),
+							'<code>[xalantis_form]</code>'
+						);
+					} else {
+						printf(
+							/* translators: %s: shortcode [xalantis_form slug="..."]. */
+							esc_html__( 'Public embed available via %s; add forms:read to unlock API metadata.', 'xalantis' ),
+							'<code>[xalantis_form slug="..."]</code>'
+						);
 					}
 					?>
 				</td>
@@ -515,6 +656,11 @@ final class SettingsPage {
 			self::NOTICE_CONNECTION_VERIFIED    => array( 'success', __( 'The connection to Xalantis is active.', 'xalantis' ) ),
 			self::NOTICE_CONNECTION_REJECTED    => array( 'error', __( 'Xalantis rejected this API key (invalid, expired, or inactive organisation). Check the key in Xalantis.', 'xalantis' ) ),
 			self::NOTICE_CONNECTION_UNREACHABLE => array( 'warning', __( 'Xalantis could not be reached right now. Try testing the connection again in a moment.', 'xalantis' ) ),
+			'settings_saved'                    => array( 'success', __( 'Settings have been saved.', 'xalantis' ) ),
+			'invalid_secret'                    => array( 'error', __( 'The signing secret must contain at least 16 characters.', 'xalantis' ) ),
+			'queue_processed'                   => array( 'success', __( 'Queued submissions were processed.', 'xalantis' ) ),
+			'cache_cleared'                     => array( 'success', __( 'Cached Xalantis content has been purged.', 'xalantis' ) ),
+			'logs_cleared'                      => array( 'success', __( 'The synchronisation log has been cleared.', 'xalantis' ) ),
 		);
 
 		if ( ! isset( $notices[ $notice_code ] ) ) {

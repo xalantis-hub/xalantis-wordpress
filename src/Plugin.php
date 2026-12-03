@@ -8,7 +8,11 @@
 namespace Xalantis\WordPress;
 
 use Closure;
+use Xalantis\WordPress\Admin\AdminActionsController;
+use Xalantis\WordPress\Admin\AdminTabsRenderer;
 use Xalantis\WordPress\Admin\SettingsPage;
+use Xalantis\WordPress\Admin\SiteHealth;
+use Xalantis\WordPress\Cli\XalantisCommand;
 use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Frontend\BookingEmbed;
 use Xalantis\WordPress\Frontend\ContactForm;
@@ -26,11 +30,13 @@ use Xalantis\WordPress\Integrations\FormBuildersBridge;
 use Xalantis\WordPress\Integrations\LeadTicketIntakeService;
 use Xalantis\WordPress\Integrations\WooCommerceIntegration;
 use Xalantis\WordPress\Logging\SyncLogger;
+use Xalantis\WordPress\Privacy\PrivacyIntegration;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Security\SecretBox;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\CredentialStore;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Webhooks\InboundWebhookController;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -242,16 +248,41 @@ final class Plugin {
 		( new EventsShortcode( $probe, $settings, $base_url ) )->register();
 		( new FormBuildersBridge( $settings, $intake_service ) )->register();
 		( new WooCommerceIntegration( $settings, $intake_service, $this->sync_logger() ) )->register();
+		( new InboundWebhookController( $secret_store_getter, $probe, $this->sync_logger() ) )->register();
+		XalantisCommand::register();
 
 		if ( is_admin() ) {
+			$credential_store = $this->credential_store();
+			$tabs_renderer    = new AdminTabsRenderer( $settings, $credential_store, $this->retry_queue(), $this->sync_logger() );
+
 			( new SettingsPage(
-				$this->credential_store(),
+				$credential_store,
 				plugin_basename( $this->plugin_file ),
 				plugins_url( 'assets/images/xalantis-logo.svg', $this->plugin_file ),
-				$this->api_base_url(),
-				$this->connection_probe(),
-				$api_client_provider
+				$base_url,
+				$probe,
+				$api_client_provider,
+				$tabs_renderer
 			) )->register();
+
+			( new AdminActionsController(
+				$settings,
+				$credential_store,
+				$this->retry_queue(),
+				$this->sync_logger(),
+				$base_url,
+				$this->plugin_file
+			) )->register();
+
+			( new SiteHealth(
+				$credential_store,
+				$settings,
+				$probe,
+				$this->retry_queue(),
+				$base_url
+			) )->register();
+
+			( new PrivacyIntegration( $this->retry_queue() ) )->register();
 		}
 	}
 }

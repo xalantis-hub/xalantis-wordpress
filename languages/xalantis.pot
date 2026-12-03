@@ -1,0 +1,646 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Xalantis 0.2.0\n"
+"Report-Msgid-Bugs-To: https://xalantis.com\n"
+"POT-Creation-Date: 2026-12-03 12:00+0000\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Domain: xalantis\n"
+
+msgid "%d submissions are waiting to be retried in the background."
+msgstr ""
+
+msgid "API instance"
+msgstr ""
+
+msgid "API key"
+msgstr ""
+
+msgid "API key status"
+msgstr ""
+
+msgid "Active Xalantis modules"
+msgstr ""
+
+msgid "Active modules"
+msgstr ""
+
+msgid "All systems operational"
+msgstr ""
+
+msgid "Allow customers to open a contextual Service Desk ticket from My Account > Orders"
+msgstr ""
+
+msgid "Apply"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+msgid "Authenticated visitors (HMAC)"
+msgstr ""
+
+msgid "Authentication required."
+msgstr ""
+
+msgid "Automatically identify logged-in WordPress & WooCommerce users"
+msgstr ""
+
+msgid "Blocks & Shortcodes"
+msgstr ""
+
+msgid "Book an appointment"
+msgstr ""
+
+msgid "Bottom left"
+msgstr ""
+
+msgid "Bottom right"
+msgstr ""
+
+msgid "CRM Contact + Service Desk Ticket"
+msgstr ""
+
+msgid "CRM Contact / Lead"
+msgstr ""
+
+msgid "CRM Pipeline & Stage UUIDs (optional)"
+msgstr ""
+
+msgid "Cached Xalantis content has been purged."
+msgstr ""
+
+msgid "Calendar Booking / CRM Meeting"
+msgstr ""
+
+msgid "Capture utm_source, utm_medium, utm_campaign, gclid and fbclid in a cache-safe first-party cookie"
+msgstr ""
+
+msgid "Chat with us"
+msgstr ""
+
+msgid "Checkout Newsletter Topic UUID"
+msgstr ""
+
+msgid "Checkout newsletter opt-in"
+msgstr ""
+
+msgid "Clear log"
+msgstr ""
+
+msgid "Close"
+msgstr ""
+
+msgid "Company (optional)"
+msgstr ""
+
+msgid "Connect an API key (Pro/Enterprise) or enter your Live Chat token / Public Hub slug (Startup)."
+msgstr ""
+
+msgid "Connected form plugins"
+msgstr ""
+
+msgid "Connection"
+msgstr ""
+
+msgid "Contact & CRM leads"
+msgstr ""
+
+msgid "Contact & Ticket Form"
+msgstr ""
+
+msgid "Contact us"
+msgstr ""
+
+msgid "Cookie consent (GDPR)"
+msgstr ""
+
+msgid "Create CRM Deals on paid orders (specify Pipeline & Stage UUIDs below)"
+msgstr ""
+
+msgid "Customer & Order sync"
+msgstr ""
+
+msgid "Date (UTC)"
+msgstr ""
+
+msgid "Degraded performance"
+msgstr ""
+
+msgid "Describe your issue regarding order #%s"
+msgstr ""
+
+msgid "Display a double opt-in newsletter checkbox on checkout"
+msgstr ""
+
+msgid "Display the floating Live Chat launcher on public pages"
+msgstr ""
+
+msgid "Does not expire"
+msgstr ""
+
+msgid "Effective Public Hub slug"
+msgstr ""
+
+msgid "Email address"
+msgstr ""
+
+msgid "Embeds your real-time Xalantis Service Desk & Esli AI chat launcher across your WordPress site. Works on all plans, including Startup."
+msgstr ""
+
+msgid "Enable Live Chat"
+msgstr ""
+
+msgid "Enabled in Xalantis, but the origin %s is not in the allowed domains of your Public Hub Support surface yet."
+msgstr ""
+
+msgid "Endpoint"
+msgstr ""
+
+msgid "Endpoint URL to register in Xalantis > Settings > Developers > Webhooks:"
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Excluded URL paths"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "Expires soon"
+msgstr ""
+
+msgid "Feature"
+msgstr ""
+
+msgid "First name"
+msgstr ""
+
+msgid "Form"
+msgstr ""
+
+msgid "Form Builders & Marketing Attribution"
+msgstr ""
+
+msgid "Forms & CRM"
+msgstr ""
+
+msgid "Found in Xalantis > Service Desk > Live Chat Widgets."
+msgstr ""
+
+msgid "Full name"
+msgstr ""
+
+msgid "Generate a new API key in Xalantis Settings > Developers and update it here."
+msgstr ""
+
+msgid "Granted scopes"
+msgstr ""
+
+msgid "Gutenberg Blocks & Shortcodes"
+msgstr ""
+
+msgid "HTTP"
+msgstr ""
+
+msgid "I agree to receive newsletter emails and understand that I can unsubscribe at any time."
+msgstr ""
+
+msgid "I also want to receive the newsletter (confirmation email sent)."
+msgstr ""
+
+msgid "If our Xalantis workspace is temporarily unreachable, your submission may be encrypted or held briefly in a local retry queue on this website until delivery succeeds."
+msgstr ""
+
+msgid "If this address can be subscribed, a confirmation email is on its way."
+msgstr ""
+
+msgid "In Xalantis, open Settings, Developers, API keys, then create a key that only has the permissions this site needs. For stronger security, define the XALANTIS_API_KEY constant in wp-config.php instead."
+msgstr ""
+
+msgid "Inbound Webhooks (Real-Time Cache Invalidation)"
+msgstr ""
+
+msgid "Job Openings (Schema.org)"
+msgstr ""
+
+msgid "Key expiration"
+msgstr ""
+
+msgid "Key name"
+msgstr ""
+
+msgid "Knowledge Base & FAQ"
+msgstr ""
+
+msgid "Last name"
+msgstr ""
+
+msgid "Launcher style & position"
+msgstr ""
+
+msgid "Live Chat"
+msgstr ""
+
+msgid "Live Chat CTA Button"
+msgstr ""
+
+msgid "Live Chat HMAC secret"
+msgstr ""
+
+msgid "Live Chat Launcher (window.$xalantisChat)"
+msgstr ""
+
+msgid "Live Chat active"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "My Account SAV tickets"
+msgstr ""
+
+msgid "Need help with this order?"
+msgstr ""
+
+msgid "Newsletter (Double Opt-in)"
+msgstr ""
+
+msgid "Newsletter Topic UUID (optional)"
+msgstr ""
+
+msgid "Newsletter sign-up"
+msgstr ""
+
+msgid "No"
+msgstr ""
+
+msgid "No API or webhook events recorded yet."
+msgstr ""
+
+msgid "No matching articles found."
+msgstr ""
+
+msgid "No open positions at the moment."
+msgstr ""
+
+msgid "None"
+msgstr ""
+
+msgid "Not enabled yet. In Xalantis, publish your Public Hub Support surface and add %s to its allowed HTTPS origins."
+msgstr ""
+
+msgid "On the free Startup plan (without API keys), enter your Public Hub slug (from /o/{slug}) to enable the Support Widget, Status Badge, Job Openings, Calendar Bookings and Events."
+msgstr ""
+
+msgid "Open Xalantis settings"
+msgstr ""
+
+msgid "Open a support ticket"
+msgstr ""
+
+msgid "Order Deal Pipeline & Stage UUIDs"
+msgstr ""
+
+msgid "Organisation"
+msgstr ""
+
+msgid "Pause live visitor presence signal until WP Consent API statistics consent is granted"
+msgstr ""
+
+msgid "Pending items in retry queue: %d"
+msgstr ""
+
+msgid "Pending retry items"
+msgstr ""
+
+msgid "Phone (optional)"
+msgstr ""
+
+msgid "Pill label (optional)"
+msgstr ""
+
+msgid "Pill with label"
+msgstr ""
+
+msgid "Please enter a valid email address and accept the consent checkbox."
+msgstr ""
+
+msgid "Please fill in all required fields with a valid email address."
+msgstr ""
+
+msgid "Plugin version"
+msgstr ""
+
+msgid "Position"
+msgstr ""
+
+msgid "Prospect Events"
+msgstr ""
+
+msgid "Public Hub Slug (Startup Plan & Public Surfaces)"
+msgstr ""
+
+msgid "Public Hub slug"
+msgstr ""
+
+msgid "Public embed available via %s; add forms:read to unlock API metadata."
+msgstr ""
+
+msgid "Purge cached transients"
+msgstr ""
+
+msgid "Queued at"
+msgstr ""
+
+msgid "Queued submissions were processed."
+msgstr ""
+
+msgid "Read full article"
+msgstr ""
+
+msgid "Ready to collect double opt-in subscriptions with %s."
+msgstr ""
+
+msgid "Ready to embed on this site with the %s shortcode."
+msgstr ""
+
+msgid "Ready to render searchable FAQ & articles with %s."
+msgstr ""
+
+msgid "Ready with %s and WooCommerce SAV."
+msgstr ""
+
+msgid "Ready with %s or by pasting a /f/{slug} URL in Gutenberg."
+msgstr ""
+
+msgid "Ready with %s, form bridges and WooCommerce sync."
+msgstr ""
+
+msgid "Recent Synchronisation Log"
+msgstr ""
+
+msgid "Remove saved HMAC secret"
+msgstr ""
+
+msgid "Remove secret"
+msgstr ""
+
+msgid "Remove the API key"
+msgstr ""
+
+msgid "Requires an active CRM module and the crm:collect scope on this API key."
+msgstr ""
+
+msgid "Requires an active CRM module and the crm:contacts:write scope."
+msgstr ""
+
+msgid "Requires an active Knowledge Base module and the knowledge:read scope."
+msgstr ""
+
+msgid "Requires an active Service Desk module and the tickets:write scope."
+msgstr ""
+
+msgid "Retry Queue & Cache Maintenance"
+msgstr ""
+
+msgid "Retry queued items now"
+msgstr ""
+
+msgid "Rotate your API key before its expiration date to avoid service interruption."
+msgstr ""
+
+msgid "Round bubble"
+msgstr ""
+
+msgid "Save Live Chat settings"
+msgstr ""
+
+msgid "Save Public Hub slug"
+msgstr ""
+
+msgid "Save WooCommerce settings"
+msgstr ""
+
+msgid "Save form settings"
+msgstr ""
+
+msgid "Save the API key"
+msgstr ""
+
+msgid "Save webhook secret"
+msgstr ""
+
+msgid "Scheduled maintenance"
+msgstr ""
+
+msgid "Search \"Xalantis\" in the Gutenberg Block Inserter (+) or paste any shortcode below."
+msgstr ""
+
+msgid "Search help articles"
+msgstr ""
+
+msgid "Search help articles…"
+msgstr ""
+
+msgid "Send message"
+msgstr ""
+
+msgid "Service Desk Ticket"
+msgstr ""
+
+msgid "Service Desk tickets"
+msgstr ""
+
+msgid "Service Status Badge"
+msgstr ""
+
+msgid "Service disruption"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Settings have been saved."
+msgstr ""
+
+msgid "Stage UUID"
+msgstr ""
+
+msgid "Status"
+msgstr ""
+
+msgid "Subject"
+msgstr ""
+
+msgid "Submission destination"
+msgstr ""
+
+msgid "Subscribe"
+msgstr ""
+
+msgid "Subscribe to our newsletter (a confirmation email will be sent)."
+msgstr ""
+
+msgid "Support"
+msgstr ""
+
+msgid "Support Widget"
+msgstr ""
+
+msgid "Support widget"
+msgstr ""
+
+msgid "Sync WooCommerce customers and companies to Xalantis CRM"
+msgstr ""
+
+msgid "Target"
+msgstr ""
+
+msgid "Test the connection"
+msgstr ""
+
+msgid "Thank you! Your message has been received."
+msgstr ""
+
+msgid "The API key has been removed. This site no longer sends data to Xalantis."
+msgstr ""
+
+msgid "The API key has been saved."
+msgstr ""
+
+msgid "The connection to Xalantis is active."
+msgstr ""
+
+msgid "The saved API key can no longer be read, probably because the security keys of this site changed. Paste the API key again."
+msgstr ""
+
+msgid "The saved Xalantis API key can no longer be decrypted"
+msgstr ""
+
+msgid "The signing secret must contain at least 16 characters."
+msgstr ""
+
+msgid "The subscription service is temporarily unavailable. Please try again in a moment."
+msgstr ""
+
+msgid "The synchronisation log has been cleared."
+msgstr ""
+
+msgid "This is not a valid Xalantis API key. Copy the whole key, which starts with sk_live_."
+msgstr ""
+
+msgid "This site is not connected to Xalantis yet. Paste an API key to connect it."
+msgstr ""
+
+msgid "This site talks to the Xalantis instance %s, set by the XALANTIS_API_BASE_URL constant."
+msgstr ""
+
+msgid "This site uses the API key %s."
+msgstr ""
+
+msgid "This site uses the API key defined in wp-config.php (%s)."
+msgstr ""
+
+msgid "Ticket Category UUID (optional)"
+msgstr ""
+
+msgid "UTM & click-ID tracking"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgid "Webhook signing secret"
+msgstr ""
+
+msgid "Webhooks & Logs"
+msgstr ""
+
+msgid "Website"
+msgstr ""
+
+msgid "Website Token"
+msgstr ""
+
+msgid "Website inquiry"
+msgstr ""
+
+msgid "When you submit a contact request, support ticket, newsletter subscription or use the Live Chat widget on this site, the information you provide (such as your name, email address and message) is securely transmitted to our Xalantis workspace so our team can respond to your request or confirm your subscription."
+msgstr ""
+
+msgid "WooCommerce"
+msgstr ""
+
+msgid "WooCommerce Integration (CRM, SAV & Automations)"
+msgstr ""
+
+msgid "Xalantis"
+msgstr ""
+
+msgid "Xalantis Automation Webhook URL"
+msgstr ""
+
+msgid "Xalantis Form Embed"
+msgstr ""
+
+msgid "Xalantis Forms"
+msgstr ""
+
+msgid "Xalantis Pending Submissions"
+msgstr ""
+
+msgid "Xalantis connection & queue health"
+msgstr ""
+
+msgid "Xalantis could not be reached right now. Try testing the connection again in a moment."
+msgstr ""
+
+msgid "Xalantis is connected and healthy"
+msgstr ""
+
+msgid "Xalantis is not configured yet"
+msgstr ""
+
+msgid "Xalantis rejected this API key (invalid, expired, or inactive organisation). Check the key in Xalantis."
+msgstr ""
+
+msgid "Xalantis retry queue has pending items"
+msgstr ""
+
+msgid "Xalantis sections"
+msgstr ""
+
+msgid "Yes"
+msgstr ""
+
+msgid "You are not allowed to access this order."
+msgstr ""
+
+msgid "You are not allowed to manage Xalantis settings."
+msgstr ""
+
+msgid "You are not allowed to manage the Xalantis connection."
+msgstr ""
+
+msgid "Your WordPress security salts changed. Paste a fresh API key in Xalantis settings."
+msgstr ""
+
+msgid "Your WordPress site is properly linked to Xalantis."
+msgstr ""
+
+msgid "Your Xalantis API key expires soon"
+msgstr ""
+
+msgid "Your Xalantis API key has expired"
+msgstr ""
+
+msgid "Your message could not be sent right now. Please try again in a moment."
+msgstr ""
+
+msgid "Your support request for this order has been sent to our team."
+msgstr ""
+
