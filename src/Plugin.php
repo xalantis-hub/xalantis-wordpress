@@ -10,12 +10,19 @@ namespace Xalantis\WordPress;
 use Closure;
 use Xalantis\WordPress\Admin\SettingsPage;
 use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Frontend\BookingEmbed;
+use Xalantis\WordPress\Frontend\ContactForm;
+use Xalantis\WordPress\Frontend\EventsShortcode;
 use Xalantis\WordPress\Frontend\FrontendAssets;
+use Xalantis\WordPress\Frontend\JobsShortcode;
+use Xalantis\WordPress\Frontend\KnowledgeShortcode;
 use Xalantis\WordPress\Frontend\LiveChatInjector;
 use Xalantis\WordPress\Frontend\NewsletterForm;
 use Xalantis\WordPress\Frontend\StatusBadgeShortcode;
 use Xalantis\WordPress\Frontend\SupportWidgetShortcode;
+use Xalantis\WordPress\Frontend\XalantisFormEmbed;
 use Xalantis\WordPress\Http\ApiClient;
+use Xalantis\WordPress\Integrations\LeadTicketIntakeService;
 use Xalantis\WordPress\Logging\SyncLogger;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Security\SecretBox;
@@ -212,15 +219,25 @@ final class Plugin {
 
 		$api_client_provider = Closure::fromCallable( array( $this, 'api_client' ) );
 		$secret_store_getter = Closure::fromCallable( array( $this, 'credential_store' ) );
+		$base_url            = $this->api_base_url();
+		$probe               = $this->connection_probe();
+		$settings            = $this->site_settings();
+		$intake_service      = new LeadTicketIntakeService( $api_client_provider, $this->retry_queue() );
 
-		$this->connection_probe()->register_refresh( $api_client_provider );
+		$probe->register_refresh( $api_client_provider );
 		$this->retry_queue()->register();
 
-		( new FrontendAssets( $this->plugin_file, $this->site_settings() ) )->register();
-		( new LiveChatInjector( $this->site_settings(), $secret_store_getter, $this->api_base_url() ) )->register();
-		( new SupportWidgetShortcode( $this->connection_probe(), $this->site_settings(), $this->api_base_url() ) )->register();
-		( new StatusBadgeShortcode( $this->connection_probe(), $this->site_settings(), $this->api_base_url() ) )->register();
-		( new NewsletterForm( $api_client_provider, $this->connection_probe(), $this->retry_queue() ) )->register();
+		( new FrontendAssets( $this->plugin_file, $settings ) )->register();
+		( new LiveChatInjector( $settings, $secret_store_getter, $base_url ) )->register();
+		( new SupportWidgetShortcode( $probe, $settings, $base_url ) )->register();
+		( new StatusBadgeShortcode( $probe, $settings, $base_url ) )->register();
+		( new NewsletterForm( $api_client_provider, $probe, $this->retry_queue() ) )->register();
+		( new ContactForm( $api_client_provider, $intake_service, $probe, $settings, $base_url ) )->register();
+		( new XalantisFormEmbed( $base_url ) )->register();
+		( new BookingEmbed( $probe, $settings, $base_url ) )->register();
+		( new JobsShortcode( $probe, $settings, $base_url ) )->register();
+		( new KnowledgeShortcode( $api_client_provider, $probe, $settings, $base_url ) )->register();
+		( new EventsShortcode( $probe, $settings, $base_url ) )->register();
 
 		if ( is_admin() ) {
 			( new SettingsPage(
