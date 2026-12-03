@@ -64,7 +64,7 @@ return array(
   'Form' => 'Formulaire',
   'Form Builders & Marketing Attribution' => 'Constructeurs de formulaires & attribution marketing',
   'Forms & CRM' => 'Formulaires & CRM',
-  'Found in Xalantis > Service Desk > Live Chat Widgets.' => 'Disponible dans Xalantis > Service Desk > Widgets Live Chat.',
+  'Found in Xalantis > Service Desk > Live Chat Widgets. Appearance (bubble or pill, colours, position, welcome message and business hours) is configured directly in Xalantis.' => 'Disponible dans Xalantis > Service Desk > Widgets Live Chat. L’apparence complète (bulle ou bouton, couleurs, position, message d’accueil et horaires) se configure directement dans Xalantis.',
   'Full name' => 'Nom complet',
   'Generate a new API key in Xalantis Settings > Developers and update it here.' => 'Générez une nouvelle clé API dans Xalantis > Paramètres > Développeurs puis mettez-la à jour ici.',
   'Granted scopes' => 'Permissions accordées',

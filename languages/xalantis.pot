@@ -188,7 +188,7 @@ msgstr ""
 msgid "Forms & CRM"
 msgstr ""
 
-msgid "Found in Xalantis > Service Desk > Live Chat Widgets."
+msgid "Found in Xalantis > Service Desk > Live Chat Widgets. Appearance (bubble or pill, colours, position, welcome message and business hours) is configured directly in Xalantis."
 msgstr ""
 
 msgid "Full name"

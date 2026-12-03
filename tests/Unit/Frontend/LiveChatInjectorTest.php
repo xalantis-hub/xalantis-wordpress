@@ -81,10 +81,43 @@ final class LiveChatInjectorTest extends TestCase {
 		$inline                 = $injector->build_inline_bootstrap();
 
 		self::assertSame( 'https://xalantis.com/sdk/livechat.js', $injector->sdk_url() );
+		self::assertStringContainsString( 'window.xalantisChatSettings=', $inline );
 		self::assertStringContainsString( 'tok_AtelierNayaLiveChat99', $inline );
 		self::assertStringContainsString( '"presence":false', $inline );
 
 		$_SERVER['REQUEST_URI'] = '/checkout/pay/';
 		self::assertSame( '', $injector->build_inline_bootstrap() );
+	}
+
+	public function test_it_calls_three_argument_set_user_with_hmac_for_logged_in_users(): void {
+		Functions\when( 'is_user_logged_in' )->justReturn( true );
+		Functions\when( 'wp_get_current_user' )->justReturn(
+			(object) array(
+				'ID'           => 42,
+				'user_email'   => 'client@atelier-naya.fr',
+				'display_name' => 'Marie Naya',
+				'user_login'   => 'marie',
+				'roles'        => array( 'customer' ),
+			)
+		);
+
+		$settings = new SiteSettings();
+		$settings->update(
+			array(
+				'livechat_enabled'        => true,
+				'livechat_website_token'  => 'xal_lc_demo123456',
+				'livechat_identify_users' => true,
+			)
+		);
+		$store = new CredentialStore( new SecretBox( str_repeat( 'k', 64 ) ), null, 'hmac_secret_1234567890' );
+
+		$injector = new LiveChatInjector( $settings, $store, 'https://xalantis.com' );
+		$identity = $injector->build_identity_script();
+
+		$expected_hmac = hash_hmac( 'sha256', 'wp-user-42', 'hmac_secret_1234567890' );
+		self::assertStringContainsString(
+			'window.$xalantisChat.setUser("wp-user-42",{"email":"client@atelier-naya.fr","name":"Marie Naya"},"' . $expected_hmac . '");',
+			$identity
+		);
 	}
 }

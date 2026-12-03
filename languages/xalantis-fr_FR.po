@@ -192,8 +192,8 @@ msgstr "Constructeurs de formulaires & attribution marketing"
 msgid "Forms & CRM"
 msgstr "Formulaires & CRM"
 
-msgid "Found in Xalantis > Service Desk > Live Chat Widgets."
-msgstr "Disponible dans Xalantis > Service Desk > Widgets Live Chat."
+msgid "Found in Xalantis > Service Desk > Live Chat Widgets. Appearance (bubble or pill, colours, position, welcome message and business hours) is configured directly in Xalantis."
+msgstr "Disponible dans Xalantis > Service Desk > Widgets Live Chat. L’apparence complète (bulle ou bouton, couleurs, position, message d’accueil et horaires) se configure directement dans Xalantis."
 
 msgid "Full name"
 msgstr "Nom complet"

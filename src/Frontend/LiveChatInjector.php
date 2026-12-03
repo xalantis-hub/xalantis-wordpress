@@ -14,8 +14,8 @@ use Xalantis\WordPress\Settings\SiteSettings;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Enqueues /sdk/livechat.js with optional HMAC visitor verification
- * (ADR-0344, ADR-0348, ADR-0350) and registers [xalantis_livechat_button].
+ * Enqueues the official Xalantis Live Chat widget (/sdk/livechat.js) via window.xalantisChatSettings
+ * with optional HMAC visitor verification (ADR-0344, ADR-0348, ADR-0350) and [xalantis_livechat_button].
  */
 final class LiveChatInjector {
 
@@ -70,12 +70,13 @@ final class LiveChatInjector {
 	}
 
 	/**
-	 * Enqueues the external Xalantis Live Chat SDK and attaches its inline boot configuration.
+	 * Enqueues the official Xalantis Live Chat SDK with window.xalantisChatSettings before load
+	 * and optional verified visitor identity after load.
 	 */
 	public function enqueue_livechat(): void {
-		$inline_js = $this->build_inline_bootstrap();
+		$settings_js = $this->build_settings_script();
 
-		if ( '' === $inline_js ) {
+		if ( '' === $settings_js ) {
 			return;
 		}
 
@@ -90,7 +91,12 @@ final class LiveChatInjector {
 			)
 		);
 
-		wp_add_inline_script( self::SCRIPT_HANDLE, $inline_js, 'after' );
+		wp_add_inline_script( self::SCRIPT_HANDLE, $settings_js, 'before' );
+
+		$identity_js = $this->build_identity_script();
+		if ( '' !== $identity_js ) {
+			wp_add_inline_script( self::SCRIPT_HANDLE, $identity_js, 'after' );
+		}
 	}
 
 	/**
@@ -101,9 +107,22 @@ final class LiveChatInjector {
 	}
 
 	/**
-	 * Builds the inline JS boot expression, or empty string when Live Chat should not load on this request.
+	 * Builds the combined inline JS configuration (window.xalantisChatSettings + optional setUser).
 	 */
 	public function build_inline_bootstrap(): string {
+		$settings_js = $this->build_settings_script();
+
+		if ( '' === $settings_js ) {
+			return '';
+		}
+
+		return $settings_js . $this->build_identity_script();
+	}
+
+	/**
+	 * Builds the pre-SDK window.xalantisChatSettings assignment (official Xalantis embed contract).
+	 */
+	public function build_settings_script(): string {
 		if ( ! $this->site_settings->is_livechat_active() || $this->is_excluded_context() ) {
 			return '';
 		}
@@ -112,50 +131,57 @@ final class LiveChatInjector {
 		$website_token = (string) $settings['livechat_website_token'];
 		$locale        = $this->resolve_two_letter_locale();
 
-		$run_options = array(
+		$chat_settings = array(
 			'websiteToken' => $website_token,
 			'baseUrl'      => $this->api_base_url,
-			'position'     => 'left' === $settings['livechat_position'] ? 'left' : 'right',
-			'launcher'     => 'pill' === $settings['livechat_style'] ? 'pill' : 'bubble',
 		);
 
 		if ( '' !== $locale ) {
-			$run_options['locale'] = $locale;
-		}
-
-		if ( '' !== (string) $settings['livechat_label'] ) {
-			$run_options['launcherLabel'] = (string) $settings['livechat_label'];
+			$chat_settings['locale'] = $locale;
 		}
 
 		if ( ! empty( $settings['livechat_respect_consent'] ) && ! $this->has_statistics_consent() ) {
-			$run_options['presence'] = false;
+			$chat_settings['presence'] = false;
 		}
 
-		$identity_payload = ! empty( $settings['livechat_identify_users'] )
-			? $this->build_authenticated_user_payload()
-			: null;
-
-		$encoded_run = wp_json_encode( $run_options, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-		if ( false === $encoded_run ) {
+		$encoded = wp_json_encode( $chat_settings, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		if ( false === $encoded ) {
 			return '';
 		}
 
-		$calls = 'window.$xalantisChat.run(' . $encoded_run . ');';
+		return 'window.xalantisChatSettings=' . $encoded . ';';
+	}
 
-		if ( null !== $identity_payload ) {
-			$encoded_user  = wp_json_encode( $identity_payload['user'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-			$encoded_hash  = wp_json_encode( $identity_payload['identifier_hash'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-			$encoded_attrs = wp_json_encode( $identity_payload['custom_attributes'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
-
-			if ( false !== $encoded_user && false !== $encoded_hash ) {
-				$calls = 'window.$xalantisChat.setUser(' . $encoded_user . ',' . $encoded_hash . ');' . $calls;
-			}
-			if ( false !== $encoded_attrs && array() !== $identity_payload['custom_attributes'] ) {
-				$calls .= 'window.$xalantisChat.setCustomAttributes(' . $encoded_attrs . ');';
-			}
+	/**
+	 * Builds the post-SDK setUser(identifier, userProps, identifierHash) & setCustomAttributes calls.
+	 */
+	public function build_identity_script(): string {
+		$settings = $this->site_settings->all();
+		if ( empty( $settings['livechat_identify_users'] ) ) {
+			return '';
 		}
 
-		return '(function(){function boot(){if(window.$xalantisChat){' . $calls . '}}if(window.$xalantisChat){boot();}else{window.addEventListener("load",boot);}})();';
+		$identity_payload = $this->build_authenticated_user_payload();
+		if ( null === $identity_payload ) {
+			return '';
+		}
+
+		$encoded_id    = wp_json_encode( $identity_payload['identifier'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$encoded_props = wp_json_encode( $identity_payload['user_props'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$encoded_hash  = wp_json_encode( $identity_payload['identifier_hash'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+		$encoded_attrs = wp_json_encode( $identity_payload['custom_attributes'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT );
+
+		if ( false === $encoded_id || false === $encoded_props || false === $encoded_hash ) {
+			return '';
+		}
+
+		$calls = 'window.$xalantisChat.setUser(' . $encoded_id . ',' . $encoded_props . ',' . $encoded_hash . ');';
+
+		if ( false !== $encoded_attrs && array() !== $identity_payload['custom_attributes'] ) {
+			$calls .= 'window.$xalantisChat.setCustomAttributes(' . $encoded_attrs . ');';
+		}
+
+		return 'if(window.$xalantisChat){' . $calls . '}';
 	}
 
 	/**
@@ -189,7 +215,7 @@ final class LiveChatInjector {
 	/**
 	 * Builds the verified visitor identity and custom attributes for a logged-in WordPress user.
 	 *
-	 * @return array{user: array<string, string>, identifier_hash: string|null, custom_attributes: array<string, scalar>}|null
+	 * @return array{identifier: string, user_props: array<string, string>, identifier_hash: string|null, custom_attributes: array<string, scalar>}|null
 	 */
 	private function build_authenticated_user_payload(): ?array {
 		if ( ! function_exists( 'is_user_logged_in' ) || ! is_user_logged_in() || ! function_exists( 'wp_get_current_user' ) ) {
@@ -225,10 +251,10 @@ final class LiveChatInjector {
 		}
 
 		return array(
-			'user'              => array(
-				'identifier' => $identifier,
-				'email'      => (string) $current_user->user_email,
-				'name'       => '' !== $current_user->display_name ? (string) $current_user->display_name : (string) $current_user->user_login,
+			'identifier'        => $identifier,
+			'user_props'        => array(
+				'email' => (string) $current_user->user_email,
+				'name'  => '' !== $current_user->display_name ? (string) $current_user->display_name : (string) $current_user->user_login,
 			),
 			'identifier_hash'   => $hash,
 			'custom_attributes' => $custom_attributes,

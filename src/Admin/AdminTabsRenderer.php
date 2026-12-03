@@ -148,25 +148,8 @@ final class AdminTabsRenderer {
 						<th scope="row"><label for="xalantis-lc-token"><?php esc_html_e( 'Website Token', 'xalantis' ); ?></label></th>
 						<td>
 							<input type="text" id="xalantis-lc-token" name="livechat_website_token" class="regular-text code" value="<?php echo esc_attr( (string) $s['livechat_website_token'] ); ?>" />
-							<p class="description"><?php esc_html_e( 'Found in Xalantis > Service Desk > Live Chat Widgets.', 'xalantis' ); ?></p>
+							<p class="description"><?php esc_html_e( 'Found in Xalantis > Service Desk > Live Chat Widgets. Appearance (bubble or pill, colours, position, welcome message and business hours) is configured directly in Xalantis.', 'xalantis' ); ?></p>
 						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="xalantis-lc-style"><?php esc_html_e( 'Launcher style & position', 'xalantis' ); ?></label></th>
-						<td>
-							<select id="xalantis-lc-style" name="livechat_style">
-								<option value="bubble" <?php selected( 'bubble', $s['livechat_style'] ); ?>><?php esc_html_e( 'Round bubble', 'xalantis' ); ?></option>
-								<option value="pill" <?php selected( 'pill', $s['livechat_style'] ); ?>><?php esc_html_e( 'Pill with label', 'xalantis' ); ?></option>
-							</select>
-							<select name="livechat_position" aria-label="<?php esc_attr_e( 'Position', 'xalantis' ); ?>">
-								<option value="right" <?php selected( 'right', $s['livechat_position'] ); ?>><?php esc_html_e( 'Bottom right', 'xalantis' ); ?></option>
-								<option value="left" <?php selected( 'left', $s['livechat_position'] ); ?>><?php esc_html_e( 'Bottom left', 'xalantis' ); ?></option>
-							</select>
-						</td>
-					</tr>
-					<tr>
-						<th scope="row"><label for="xalantis-lc-label"><?php esc_html_e( 'Pill label (optional)', 'xalantis' ); ?></label></th>
-						<td><input type="text" id="xalantis-lc-label" name="livechat_label" class="regular-text" value="<?php echo esc_attr( (string) $s['livechat_label'] ); ?>" /></td>
 					</tr>
 					<tr>
 						<th scope="row"><?php esc_html_e( 'Authenticated visitors (HMAC)', 'xalantis' ); ?></th>
