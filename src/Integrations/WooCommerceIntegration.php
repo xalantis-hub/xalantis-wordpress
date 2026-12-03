@@ -107,6 +107,7 @@ final class WooCommerceIntegration {
 		}
 
 		if ( $sync_finance ) {
+			add_action( 'woocommerce_order_status_on-hold', array( $this, 'on_order_on_hold' ), 10, 1 );
 			add_action( 'woocommerce_order_refunded', array( $this, 'on_order_refunded' ), 10, 2 );
 			add_action( 'woocommerce_order_details_after_order_table', array( $this, 'render_order_finance_summary' ), 15, 1 );
 		}
@@ -124,6 +125,30 @@ final class WooCommerceIntegration {
 	 */
 	public function on_order_paid_or_completed( $order_or_id ): void {
 		$this->handle_order_paid_or_completed( $order_or_id );
+	}
+
+	/**
+	 * Action hook callback issuing an unpaid invoice when an offline order (BACS, cheque) enters on-hold.
+	 *
+	 * @param mixed $order_or_id Order ID or WC_Order instance.
+	 */
+	public function on_order_on_hold( $order_or_id ): void {
+		$this->handle_order_on_hold( $order_or_id );
+	}
+
+	/**
+	 * Issues an unpaid Xalantis Finance invoice for a confirmed order awaiting offline payment.
+	 *
+	 * @param mixed $order_or_id Order ID or WC_Order instance.
+	 */
+	public function handle_order_on_hold( $order_or_id ): bool {
+		if ( null === $this->finance_sync || empty( $this->site_settings->all()['woocommerce_sync_finance'] ) ) {
+			return false;
+		}
+
+		$order = $this->resolve_order( $order_or_id );
+
+		return null !== $order && $this->finance_sync->sync_order( $order );
 	}
 
 	/**

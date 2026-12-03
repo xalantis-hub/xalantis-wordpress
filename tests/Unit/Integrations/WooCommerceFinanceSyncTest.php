@@ -358,6 +358,51 @@ final class WooCommerceFinanceSyncTest extends TestCase {
 		self::assertSame( 'pay-cod-301', $order->get_meta( WooCommerceFinanceSyncService::PAYMENT_UUID_META ) );
 	}
 
+	public function test_bacs_sepa_order_issues_invoice_on_hold_and_records_wire_payment_on_processing(): void {
+		$inv_uuid = '12121212-3434-4567-8901-234567890123';
+		$settings = new SiteSettings();
+		$settings->update( array( 'woocommerce_sync_finance' => true ) );
+
+		$this->queued_responses = array(
+			array(
+				'code' => 201,
+				'body' => '{"success":true,"data":{"uuid":"' . $inv_uuid . '","invoice_number":"FAC-SEPA-401","status":"issued","balance_due":"66.00"}}',
+			),
+			array(
+				'code' => 201,
+				'body' => '{"success":true,"data":{"uuid":"pay-sepa-401","invoice":{"uuid":"' . $inv_uuid . '","status":"paid","balance_due":"0.00"}}}',
+			),
+		);
+
+		$wc    = $this->make_integration( $settings );
+		$order = $this->make_simple_order(
+			401,
+			'EUR',
+			'66.00',
+			'11.00',
+			'bacs',
+			'on-hold',
+			array(
+				$this->make_line_item( 'Connecteur E-commerce', 1, '55.00', '11.00' ),
+			)
+		);
+
+		// Phase 1: BACS order placed -> enters "on-hold" -> invoice issued, no payment recorded yet.
+		self::assertTrue( $wc->handle_order_on_hold( $order ) );
+		self::assertCount( 1, $this->requests );
+		self::assertSame( 'https://xalantis.com/api/v1/finance/invoices', $this->requests[0]['url'] );
+		self::assertSame( 'FAC-SEPA-401', $order->get_meta( WooCommerceFinanceSyncService::INVOICE_NUMBER_META ) );
+		self::assertSame( '', $order->get_meta( WooCommerceFinanceSyncService::PAYMENT_UUID_META ) );
+
+		// Phase 2: Merchant receives SEPA wire -> moves order to "processing" -> payment recorded as bank_transfer.
+		$order->status = 'processing';
+		self::assertTrue( $wc->handle_order_paid_or_completed( $order ) );
+		self::assertCount( 2, $this->requests );
+		self::assertSame( 'https://xalantis.com/api/v1/finance/invoices/' . $inv_uuid . '/payments', $this->requests[1]['url'] );
+		self::assertSame( 'bank_transfer', $this->requests[1]['body']['method'] );
+		self::assertSame( '66.00', $this->requests[1]['body']['amount'] );
+	}
+
 	public function test_refund_issues_credit_note_and_renders_accounting_summary_for_owning_customer(): void {
 		$inv_uuid = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
 		$settings = new SiteSettings();

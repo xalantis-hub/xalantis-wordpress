@@ -79,12 +79,13 @@ final class WooCommerceFinanceSyncService {
 	);
 
 	/**
-	 * Offline gateways that may enter "processing" before funds are actually collected.
+	 * Gateways that enter "processing" at checkout before funds are actually collected.
+	 *
+	 * Note: BACS and cheque start in "on-hold" at checkout and only transition to
+	 * "processing" or "completed" once the merchant confirms payment receipt.
 	 */
-	private const DEFERRED_PAYMENT_GATEWAYS = array(
+	private const UNPAID_IN_PROCESSING_GATEWAYS = array(
 		'cod',
-		'bacs',
-		'cheque',
 	);
 
 	/**
@@ -861,8 +862,12 @@ final class WooCommerceFinanceSyncService {
 			return true;
 		}
 
+		if ( in_array( $status, array( 'on-hold', 'pending', 'failed', 'cancelled', 'checkout-draft' ), true ) ) {
+			return false;
+		}
+
 		$gateway = strtolower( trim( $this->str_method( $order, 'get_payment_method' ) ) );
-		if ( in_array( $gateway, self::DEFERRED_PAYMENT_GATEWAYS, true ) ) {
+		if ( in_array( $gateway, self::UNPAID_IN_PROCESSING_GATEWAYS, true ) ) {
 			return false;
 		}
 
