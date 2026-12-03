@@ -408,6 +408,39 @@ final class ConnectionReport {
 	}
 
 	/**
+	 * Whether the API key explicitly lists a scope without relying on legacy wildcards.
+	 *
+	 * Sensitive Finance scopes (finance:invoices:write, finance:payments:write) are never
+	 * granted implicitly by * or finance:* in Xalantis.
+	 *
+	 * @param string $scope Exact scope identifier.
+	 */
+	public function has_explicit_scope( string $scope ): bool {
+		return in_array( $scope, $this->api_key_scopes, true );
+	}
+
+	/**
+	 * Whether external e-commerce invoice & credit-note creation is ready.
+	 */
+	public function is_finance_invoices_write_ready(): bool {
+		return $this->has_module( 'finance' ) && $this->has_explicit_scope( 'finance:invoices:write' );
+	}
+
+	/**
+	 * Whether external e-commerce payment recording is ready.
+	 */
+	public function is_finance_payments_write_ready(): bool {
+		return $this->has_module( 'finance' ) && $this->has_explicit_scope( 'finance:payments:write' );
+	}
+
+	/**
+	 * Whether full WooCommerce -> Xalantis Finance synchronisation (invoices, payments & credit notes) is ready.
+	 */
+	public function is_finance_sync_ready(): bool {
+		return $this->is_finance_invoices_write_ready() && $this->is_finance_payments_write_ready();
+	}
+
+	/**
 	 * Whether the API key expiration date has passed.
 	 *
 	 * @param int|null $now_timestamp Optional reference Unix timestamp.

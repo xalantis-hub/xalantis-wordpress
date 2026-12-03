@@ -144,8 +144,10 @@ final class RetryQueueTest extends TestCase {
 
 		$queue->enqueue( 'newsletter', 'marketing/subscription-requests', array( 'email' => 'delete.me@example.com' ), 'idem-1' );
 		$queue->enqueue( 'newsletter', 'marketing/subscription-requests', array( 'email' => 'keep.me@example.com' ), 'idem-2' );
+		$queue->enqueue( 'woocommerce_finance', 'finance/invoices', array( 'customer' => array( 'email' => 'delete.me@example.com' ) ), 'idem-3' );
 
-		self::assertSame( 1, $queue->erase_by_email( 'DELETE.ME@example.com' ) );
+		self::assertCount( 2, $queue->export_by_email( 'DELETE.ME@example.com' ) );
+		self::assertSame( 2, $queue->erase_by_email( 'DELETE.ME@example.com' ) );
 		self::assertSame( 1, $queue->pending_count() );
 	}
 }

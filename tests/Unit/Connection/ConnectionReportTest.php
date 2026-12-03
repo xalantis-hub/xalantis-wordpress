@@ -116,4 +116,35 @@ final class ConnectionReportTest extends TestCase {
 		self::assertNull( ConnectionReport::from_api_payload( array( 'tenant' => array() ), 'https://www.acme.example' ) );
 		self::assertNull( ConnectionReport::from_array( 'not-an-array' ) );
 	}
+
+	public function test_finance_sync_readiness_requires_explicit_scopes_and_active_finance_module(): void {
+		$base = array(
+			'tenant'         => array(
+				'uuid' => 'a1b2c3d4-e5f6-4890-abcd-ef1234567890',
+				'name' => 'Acme SARL',
+			),
+			'api_key'        => array(
+				'name'       => 'WooCommerce Key',
+				'prefix'     => 'sk_live_AbCd...',
+				'scopes'     => array( '*', 'finance:*' ),
+				'expires_at' => null,
+			),
+			'modules'        => array( 'finance' ),
+			'support_widget' => array(
+				'available'      => false,
+				'public_slug'    => null,
+				'widget_url'     => null,
+				'origin_allowed' => null,
+			),
+		);
+
+		$wildcard_only = ConnectionReport::from_api_payload( $base, 'https://www.acme.example' );
+		self::assertNotNull( $wildcard_only );
+		self::assertFalse( $wildcard_only->is_finance_sync_ready() );
+
+		$base['api_key']['scopes'] = array( 'finance:invoices:write', 'finance:payments:write' );
+		$explicit_ready            = ConnectionReport::from_api_payload( $base, 'https://www.acme.example' );
+		self::assertNotNull( $explicit_ready );
+		self::assertTrue( $explicit_ready->is_finance_sync_ready() );
+	}
 }

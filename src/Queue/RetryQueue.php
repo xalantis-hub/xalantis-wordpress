@@ -380,6 +380,16 @@ final class RetryQueue {
 			}
 		}
 
+		if (
+			isset( $payload['customer'] )
+			&& is_array( $payload['customer'] )
+			&& isset( $payload['customer']['email'] )
+			&& is_string( $payload['customer']['email'] )
+			&& strtolower( trim( $payload['customer']['email'] ) ) === $email
+		) {
+			return true;
+		}
+
 		return false;
 	}
 }

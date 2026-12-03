@@ -28,6 +28,7 @@ use Xalantis\WordPress\Frontend\XalantisFormEmbed;
 use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Integrations\FormBuildersBridge;
 use Xalantis\WordPress\Integrations\LeadTicketIntakeService;
+use Xalantis\WordPress\Integrations\WooCommerceFinanceSyncService;
 use Xalantis\WordPress\Integrations\WooCommerceIntegration;
 use Xalantis\WordPress\Logging\SyncLogger;
 use Xalantis\WordPress\Privacy\PrivacyIntegration;
@@ -247,13 +248,14 @@ final class Plugin {
 		( new KnowledgeShortcode( $api_client_provider, $probe, $settings, $base_url ) )->register();
 		( new EventsShortcode( $probe, $settings, $base_url ) )->register();
 		( new FormBuildersBridge( $settings, $intake_service ) )->register();
-		( new WooCommerceIntegration( $settings, $intake_service, $this->sync_logger() ) )->register();
+		$wc_finance_sync = new WooCommerceFinanceSyncService( $api_client_provider, $settings, $this->retry_queue(), $this->sync_logger() );
+		( new WooCommerceIntegration( $settings, $intake_service, $this->sync_logger(), $wc_finance_sync ) )->register();
 		( new InboundWebhookController( $secret_store_getter, $probe, $this->sync_logger() ) )->register();
 		XalantisCommand::register();
 
 		if ( is_admin() ) {
 			$credential_store = $this->credential_store();
-			$tabs_renderer    = new AdminTabsRenderer( $settings, $credential_store, $this->retry_queue(), $this->sync_logger() );
+			$tabs_renderer    = new AdminTabsRenderer( $settings, $credential_store, $this->retry_queue(), $this->sync_logger(), $probe );
 
 			( new SettingsPage(
 				$credential_store,

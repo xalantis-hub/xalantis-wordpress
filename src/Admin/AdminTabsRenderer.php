@@ -7,6 +7,7 @@
 
 namespace Xalantis\WordPress\Admin;
 
+use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Logging\SyncLogger;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Settings\CredentialStore;
@@ -48,23 +49,33 @@ final class AdminTabsRenderer {
 	private SyncLogger $sync_logger;
 
 	/**
+	 * Optional connection probe for scope readiness hints.
+	 *
+	 * @var ConnectionProbe|null
+	 */
+	private ?ConnectionProbe $connection_probe;
+
+	/**
 	 * Builds the tab renderer.
 	 *
-	 * @param SiteSettings    $site_settings    Site settings.
-	 * @param CredentialStore $credential_store Credential store.
-	 * @param RetryQueue      $retry_queue      Retry queue.
-	 * @param SyncLogger      $sync_logger      Sync logger.
+	 * @param SiteSettings         $site_settings    Site settings.
+	 * @param CredentialStore      $credential_store Credential store.
+	 * @param RetryQueue           $retry_queue      Retry queue.
+	 * @param SyncLogger           $sync_logger      Sync logger.
+	 * @param ConnectionProbe|null $connection_probe Optional connection probe.
 	 */
 	public function __construct(
 		SiteSettings $site_settings,
 		CredentialStore $credential_store,
 		RetryQueue $retry_queue,
-		SyncLogger $sync_logger
+		SyncLogger $sync_logger,
+		?ConnectionProbe $connection_probe = null
 	) {
 		$this->site_settings    = $site_settings;
 		$this->credential_store = $credential_store;
 		$this->retry_queue      = $retry_queue;
 		$this->sync_logger      = $sync_logger;
+		$this->connection_probe = $connection_probe;
 	}
 
 	/**
@@ -256,17 +267,18 @@ final class AdminTabsRenderer {
 	 * Renders the WooCommerce integration tab.
 	 */
 	private function render_woocommerce_tab(): void {
-		$s = $this->site_settings->all();
+		$s      = $this->site_settings->all();
+		$report = null !== $this->connection_probe ? $this->connection_probe->stored_report() : null;
 		?>
 		<div class="xalantis-admin-card">
-			<h2><?php esc_html_e( 'WooCommerce Integration (CRM, SAV & Automations)', 'xalantis' ); ?></h2>
+			<h2><?php esc_html_e( 'WooCommerce Integration (CRM, Finance, SAV & Automations)', 'xalantis' ); ?></h2>
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 				<input type="hidden" name="action" value="<?php echo esc_attr( AdminActionsController::SAVE_SETTINGS_ACTION ); ?>" />
 				<input type="hidden" name="xalantis_tab" value="woocommerce" />
 				<?php wp_nonce_field( AdminActionsController::SAVE_SETTINGS_ACTION ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><?php esc_html_e( 'Customer & Order sync', 'xalantis' ); ?></th>
+						<th scope="row"><?php esc_html_e( 'Customer & Order sync (CRM)', 'xalantis' ); ?></th>
 						<td>
 							<label style="display:block;margin-bottom:6px"><input type="checkbox" name="woocommerce_sync_customers" value="1" <?php checked( ! empty( $s['woocommerce_sync_customers'] ) ); ?> /> <?php esc_html_e( 'Sync WooCommerce customers and companies to Xalantis CRM', 'xalantis' ); ?></label>
 							<label style="display:block"><input type="checkbox" name="woocommerce_sync_orders" value="1" <?php checked( ! empty( $s['woocommerce_sync_orders'] ) ); ?> /> <?php esc_html_e( 'Create CRM Deals on paid orders (specify Pipeline & Stage UUIDs below)', 'xalantis' ); ?></label>
@@ -277,6 +289,61 @@ final class AdminTabsRenderer {
 						<td>
 							<input type="text" id="xalantis-wc-pipe" name="woocommerce_pipeline_uuid" class="regular-text code" placeholder="Pipeline UUID" value="<?php echo esc_attr( (string) $s['woocommerce_pipeline_uuid'] ); ?>" />
 							<input type="text" name="woocommerce_stage_uuid" class="regular-text code" placeholder="Stage UUID" value="<?php echo esc_attr( (string) $s['woocommerce_stage_uuid'] ); ?>" aria-label="<?php esc_attr_e( 'Stage UUID', 'xalantis' ); ?>" />
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><?php esc_html_e( 'Xalantis Finance (Invoices, Payments & Refunds)', 'xalantis' ); ?></th>
+						<td>
+							<label style="display:block;margin-bottom:6px">
+								<input type="checkbox" name="woocommerce_sync_finance" value="1" <?php checked( ! empty( $s['woocommerce_sync_finance'] ) ); ?> />
+								<?php esc_html_e( 'Automatically issue invoices, record payments and generate credit notes on WooCommerce refunds', 'xalantis' ); ?>
+							</label>
+							<?php if ( null !== $report ) : ?>
+								<p class="description">
+									<?php if ( $report->is_finance_sync_ready() ) : ?>
+										<span class="xalantis-badge xalantis-badge-ok"><?php esc_html_e( 'Ready', 'xalantis' ); ?></span>
+										<?php esc_html_e( 'Finance module and scopes (finance:invoices:write, finance:payments:write) are active.', 'xalantis' ); ?>
+									<?php else : ?>
+										<span class="xalantis-badge xalantis-badge-warn"><?php esc_html_e( 'Scopes required', 'xalantis' ); ?></span>
+										<?php esc_html_e( 'Enable the Finance module and grant finance:invoices:write + finance:payments:write on your API key in Xalantis.', 'xalantis' ); ?>
+									<?php endif; ?>
+								</p>
+							<?php else : ?>
+								<p class="description"><?php esc_html_e( 'Requires an API key with the finance:invoices:write and finance:payments:write scopes.', 'xalantis' ); ?></p>
+							<?php endif; ?>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="xalantis-wc-fin-method"><?php esc_html_e( 'Fallback Finance payment method', 'xalantis' ); ?></label></th>
+						<td>
+							<select id="xalantis-wc-fin-method" name="woocommerce_finance_payment_method">
+								<option value="card" <?php selected( 'card', $s['woocommerce_finance_payment_method'] ); ?>><?php esc_html_e( 'Bank card (Stripe, PayPal, Paystack…)', 'xalantis' ); ?></option>
+								<option value="mobile_money" <?php selected( 'mobile_money', $s['woocommerce_finance_payment_method'] ); ?>><?php esc_html_e( 'Mobile Money (Wave, Orange, MTN, Moov…)', 'xalantis' ); ?></option>
+								<option value="bank_transfer" <?php selected( 'bank_transfer', $s['woocommerce_finance_payment_method'] ); ?>><?php esc_html_e( 'Bank transfer (SEPA / Wire)', 'xalantis' ); ?></option>
+								<option value="cash" <?php selected( 'cash', $s['woocommerce_finance_payment_method'] ); ?>><?php esc_html_e( 'Cash / Cash on delivery', 'xalantis' ); ?></option>
+								<option value="cheque" <?php selected( 'cheque', $s['woocommerce_finance_payment_method'] ); ?>><?php esc_html_e( 'Cheque', 'xalantis' ); ?></option>
+								<option value="other" <?php selected( 'other', $s['woocommerce_finance_payment_method'] ); ?>><?php esc_html_e( 'Other', 'xalantis' ); ?></option>
+							</select>
+							<p class="description"><?php esc_html_e( 'Standard gateways (Stripe, PayPal, Wave, Orange Money, COD, BACS, Cheque) are mapped automatically; this fallback applies to custom gateways.', 'xalantis' ); ?></p>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="xalantis-wc-fin-tax"><?php esc_html_e( 'Tax regime / FNE tax code (optional)', 'xalantis' ); ?></label></th>
+						<td>
+							<select id="xalantis-wc-fin-tax" name="woocommerce_finance_tax_code">
+								<option value="" <?php selected( '', $s['woocommerce_finance_tax_code'] ); ?>><?php esc_html_e( 'Automatic (use WooCommerce tax rates without FNE code)', 'xalantis' ); ?></option>
+								<option value="TVA" <?php selected( 'TVA', $s['woocommerce_finance_tax_code'] ); ?>><?php esc_html_e( 'TVA — Standard rate', 'xalantis' ); ?></option>
+								<option value="TVAB" <?php selected( 'TVAB', $s['woocommerce_finance_tax_code'] ); ?>><?php esc_html_e( 'TVAB — Reduced rate', 'xalantis' ); ?></option>
+								<option value="TVAC" <?php selected( 'TVAC', $s['woocommerce_finance_tax_code'] ); ?>><?php esc_html_e( 'TVAC — Conventional exemption (0%)', 'xalantis' ); ?></option>
+								<option value="TVAD" <?php selected( 'TVAD', $s['woocommerce_finance_tax_code'] ); ?>><?php esc_html_e( 'TVAD — Statutory exemption (0%, TEE / RME)', 'xalantis' ); ?></option>
+							</select>
+						</td>
+					</tr>
+					<tr>
+						<th scope="row"><label for="xalantis-wc-fin-wallet"><?php esc_html_e( 'Treasury Wallet Sub-Account UUID (optional)', 'xalantis' ); ?></label></th>
+						<td>
+							<input type="text" id="xalantis-wc-fin-wallet" name="woocommerce_finance_wallet_uuid" class="regular-text code" placeholder="Wallet sub-account UUID" value="<?php echo esc_attr( (string) $s['woocommerce_finance_wallet_uuid'] ); ?>" />
+							<p class="description"><?php esc_html_e( 'Leave blank to use your organisation’s default treasury account in Xalantis Finance.', 'xalantis' ); ?></p>
 						</td>
 					</tr>
 					<tr>

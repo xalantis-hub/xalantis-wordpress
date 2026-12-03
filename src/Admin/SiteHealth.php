@@ -182,6 +182,11 @@ final class SiteHealth {
 	public function register_debug_info( array $info ): array {
 		$report      = $this->connection_probe->stored_report();
 		$public_slug = $this->connection_probe->effective_public_slug( $this->site_settings->public_slug() );
+		$settings    = $this->site_settings->all();
+		$fin_enabled = ! empty( $settings['woocommerce_sync_finance'] );
+		$fin_value   = ! $fin_enabled
+			? __( 'No', 'xalantis' )
+			: ( null !== $report && $report->is_finance_sync_ready() ? __( 'Yes (ready)', 'xalantis' ) : __( 'Yes (scopes unverified)', 'xalantis' ) );
 
 		$info['xalantis'] = array(
 			'label'  => __( 'Xalantis', 'xalantis' ),
@@ -205,6 +210,10 @@ final class SiteHealth {
 				'livechat'    => array(
 					'label' => __( 'Live Chat active', 'xalantis' ),
 					'value' => $this->site_settings->is_livechat_active() ? __( 'Yes', 'xalantis' ) : __( 'No', 'xalantis' ),
+				),
+				'wc_finance'  => array(
+					'label' => __( 'WooCommerce Finance sync', 'xalantis' ),
+					'value' => $fin_value,
 				),
 				'modules'     => array(
 					'label' => __( 'Active Xalantis modules', 'xalantis' ),

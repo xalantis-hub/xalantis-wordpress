@@ -37,17 +37,20 @@
 	line-height: 1.5;
 }
 
-.xalantis-badge-ok {
+.xalantis-badge-ok,
+.xalantis-badge--ok {
 	background: #dcfce7;
 	color: #166534;
 }
 
-.xalantis-badge-warn {
+.xalantis-badge-warn,
+.xalantis-badge--warn {
 	background: #fef3c7;
 	color: #92400e;
 }
 
-.xalantis-badge-err {
+.xalantis-badge-err,
+.xalantis-badge--error {
 	background: #fee2e2;
 	color: #991b1b;
 }

@@ -175,6 +175,10 @@ final class AdminActionsController {
 		} elseif ( 'woocommerce' === $tab ) {
 			$updates['woocommerce_sync_customers']         = ! empty( $_POST['woocommerce_sync_customers'] );
 			$updates['woocommerce_sync_orders']            = ! empty( $_POST['woocommerce_sync_orders'] );
+			$updates['woocommerce_sync_finance']           = ! empty( $_POST['woocommerce_sync_finance'] );
+			$updates['woocommerce_finance_payment_method'] = $this->post_str( 'woocommerce_finance_payment_method' );
+			$updates['woocommerce_finance_tax_code']       = $this->post_str( 'woocommerce_finance_tax_code' );
+			$updates['woocommerce_finance_wallet_uuid']    = $this->post_str( 'woocommerce_finance_wallet_uuid' );
 			$updates['woocommerce_checkout_optin']         = ! empty( $_POST['woocommerce_checkout_optin'] );
 			$updates['woocommerce_checkout_topic_uuid']    = $this->post_str( 'woocommerce_checkout_topic_uuid' );
 			$updates['woocommerce_order_tickets']          = ! empty( $_POST['woocommerce_order_tickets'] );

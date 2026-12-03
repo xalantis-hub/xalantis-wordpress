@@ -523,6 +523,18 @@ final class SettingsPage {
 					?>
 				</td>
 			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Xalantis Finance (WooCommerce)', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( $report->is_finance_sync_ready() ) {
+						esc_html_e( 'Ready to sync WooCommerce invoices, payments and refund credit notes.', 'xalantis' );
+					} else {
+						esc_html_e( 'Requires an active Finance module and the finance:invoices:write + finance:payments:write scopes.', 'xalantis' );
+					}
+					?>
+				</td>
+			</tr>
 		</table>
 		<?php
 	}

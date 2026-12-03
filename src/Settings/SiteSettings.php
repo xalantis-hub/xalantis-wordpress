@@ -36,6 +36,23 @@ final class SiteSettings {
 		'both',
 	);
 
+	public const SUPPORTED_FINANCE_PAYMENT_METHODS = array(
+		'card',
+		'mobile_money',
+		'bank_transfer',
+		'cash',
+		'cheque',
+		'other',
+	);
+
+	public const SUPPORTED_FINANCE_TAX_CODES = array(
+		'',
+		'TVA',
+		'TVAB',
+		'TVAC',
+		'TVAD',
+	);
+
 	/**
 	 * Cached merged settings array.
 	 *
@@ -68,6 +85,10 @@ final class SiteSettings {
 			'form_bridges_newsletter_topic_uuid' => '',
 			'woocommerce_sync_customers'         => false,
 			'woocommerce_sync_orders'            => false,
+			'woocommerce_sync_finance'           => false,
+			'woocommerce_finance_payment_method' => 'card',
+			'woocommerce_finance_tax_code'       => '',
+			'woocommerce_finance_wallet_uuid'    => '',
 			'woocommerce_checkout_optin'         => false,
 			'woocommerce_checkout_topic_uuid'    => '',
 			'woocommerce_order_tickets'          => false,
@@ -191,6 +212,17 @@ final class SiteSettings {
 			? self::sanitize_automation_webhook_url( $input['woocommerce_automation_webhook_url'], $base_url )
 			: '';
 
+		$finance_method = isset( $input['woocommerce_finance_payment_method'] )
+			&& is_string( $input['woocommerce_finance_payment_method'] )
+			&& in_array( $input['woocommerce_finance_payment_method'], self::SUPPORTED_FINANCE_PAYMENT_METHODS, true )
+			? $input['woocommerce_finance_payment_method']
+			: $defaults['woocommerce_finance_payment_method'];
+
+		$raw_tax_code     = isset( $input['woocommerce_finance_tax_code'] ) && is_string( $input['woocommerce_finance_tax_code'] )
+			? strtoupper( trim( sanitize_text_field( $input['woocommerce_finance_tax_code'] ) ) )
+			: '';
+		$finance_tax_code = in_array( $raw_tax_code, self::SUPPORTED_FINANCE_TAX_CODES, true ) ? $raw_tax_code : '';
+
 		return array(
 			'public_slug'                        => $public_slug,
 			'livechat_enabled'                   => ! empty( $input['livechat_enabled'] ),
@@ -210,6 +242,10 @@ final class SiteSettings {
 			'form_bridges_newsletter_topic_uuid' => self::sanitize_uuid( $input['form_bridges_newsletter_topic_uuid'] ?? '' ),
 			'woocommerce_sync_customers'         => ! empty( $input['woocommerce_sync_customers'] ),
 			'woocommerce_sync_orders'            => ! empty( $input['woocommerce_sync_orders'] ),
+			'woocommerce_sync_finance'           => ! empty( $input['woocommerce_sync_finance'] ),
+			'woocommerce_finance_payment_method' => $finance_method,
+			'woocommerce_finance_tax_code'       => $finance_tax_code,
+			'woocommerce_finance_wallet_uuid'    => self::sanitize_uuid( $input['woocommerce_finance_wallet_uuid'] ?? '' ),
 			'woocommerce_checkout_optin'         => ! empty( $input['woocommerce_checkout_optin'] ),
 			'woocommerce_checkout_topic_uuid'    => self::sanitize_uuid( $input['woocommerce_checkout_topic_uuid'] ?? '' ),
 			'woocommerce_order_tickets'          => ! empty( $input['woocommerce_order_tickets'] ),

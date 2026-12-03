@@ -325,6 +325,46 @@ button.xalantis-button:hover {
 	font: inherit;
 }
 
+/* WooCommerce Order Accounting Summary */
+.xalantis-wc-finance-summary {
+	margin: 24px 0;
+	padding: 16px 20px;
+	border: 1px solid #e2e8f0;
+	border-radius: 12px;
+	background: #ffffff;
+}
+
+.xalantis-wc-finance-summary h2 {
+	margin: 0 0 12px;
+	font-size: 1.125rem;
+}
+
+.xalantis-wc-finance-list {
+	display: grid;
+	gap: 8px;
+	margin: 0;
+}
+
+.xalantis-wc-finance-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.xalantis-wc-finance-row dt {
+	font-weight: 600;
+	color: #334155;
+}
+
+.xalantis-wc-finance-row dd {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	margin: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	.xalantis-button {
 		transition: none;

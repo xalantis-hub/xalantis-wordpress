@@ -1,6 +1,6 @@
 <?php
 /**
- * WooCommerce connector: CRM customer/order sync, checkout double opt-in, SAV order tickets & Live Chat context.
+ * WooCommerce connector: CRM customer/order sync, Xalantis Finance invoicing, checkout double opt-in, SAV tickets & Live Chat context.
  *
  * @package Xalantis
  */
@@ -16,7 +16,7 @@ use Xalantis\WordPress\Support\UrlNormalizer;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Integrates WooCommerce with Xalantis CRM, Service Desk, Live Chat and Automation Webhooks.
+ * Integrates WooCommerce with Xalantis CRM, Finance, Service Desk, Live Chat and Automation Webhooks.
  *
  * Uses HPOS-compatible order methods ($order->get_meta() / update_meta_data()) without
  * hardcoding compile-time WooCommerce class types so the plugin works with or without WooCommerce.
@@ -53,20 +53,30 @@ final class WooCommerceIntegration {
 	private SyncLogger $sync_logger;
 
 	/**
+	 * Optional Xalantis Finance invoice, payment & credit-note sync service.
+	 *
+	 * @var WooCommerceFinanceSyncService|null
+	 */
+	private ?WooCommerceFinanceSyncService $finance_sync;
+
+	/**
 	 * Builds the WooCommerce integration.
 	 *
-	 * @param SiteSettings            $site_settings  Site settings.
-	 * @param LeadTicketIntakeService $intake_service Shared intake service.
-	 * @param SyncLogger              $sync_logger    Sync logger.
+	 * @param SiteSettings                       $site_settings  Site settings.
+	 * @param LeadTicketIntakeService            $intake_service Shared intake service.
+	 * @param SyncLogger                         $sync_logger    Sync logger.
+	 * @param WooCommerceFinanceSyncService|null $finance_sync   Optional Finance sync service.
 	 */
 	public function __construct(
 		SiteSettings $site_settings,
 		LeadTicketIntakeService $intake_service,
-		SyncLogger $sync_logger
+		SyncLogger $sync_logger,
+		?WooCommerceFinanceSyncService $finance_sync = null
 	) {
 		$this->site_settings  = $site_settings;
 		$this->intake_service = $intake_service;
 		$this->sync_logger    = $sync_logger;
+		$this->finance_sync   = $finance_sync;
 	}
 
 	/**
@@ -75,16 +85,30 @@ final class WooCommerceIntegration {
 	public function register(): void {
 		add_filter( 'xalantis_livechat_custom_attributes', array( $this, 'enrich_livechat_attributes' ), 10, 2 );
 
-		$settings = $this->site_settings->all();
+		if ( null !== $this->finance_sync ) {
+			$this->finance_sync->register();
+		}
+
+		$settings            = $this->site_settings->all();
+		$sync_crm_or_webhook = ! empty( $settings['woocommerce_sync_customers'] )
+			|| ! empty( $settings['woocommerce_sync_orders'] )
+			|| '' !== (string) $settings['woocommerce_automation_webhook_url'];
+		$sync_finance        = ! empty( $settings['woocommerce_sync_finance'] ) && null !== $this->finance_sync;
 
 		if ( ! empty( $settings['woocommerce_checkout_optin'] ) ) {
 			add_action( 'woocommerce_review_order_before_submit', array( $this, 'render_checkout_optin_checkbox' ) );
 			add_action( 'woocommerce_checkout_create_order', array( $this, 'capture_checkout_optin_meta' ), 10, 1 );
 		}
 
-		if ( ! empty( $settings['woocommerce_sync_customers'] ) || ! empty( $settings['woocommerce_sync_orders'] ) || '' !== (string) $settings['woocommerce_automation_webhook_url'] ) {
+		if ( $sync_crm_or_webhook || $sync_finance ) {
+			add_action( 'woocommerce_payment_complete', array( $this, 'on_order_paid_or_completed' ), 10, 1 );
 			add_action( 'woocommerce_order_status_processing', array( $this, 'on_order_paid_or_completed' ), 10, 1 );
 			add_action( 'woocommerce_order_status_completed', array( $this, 'on_order_paid_or_completed' ), 10, 1 );
+		}
+
+		if ( $sync_finance ) {
+			add_action( 'woocommerce_order_refunded', array( $this, 'on_order_refunded' ), 10, 2 );
+			add_action( 'woocommerce_order_details_after_order_table', array( $this, 'render_order_finance_summary' ), 15, 1 );
 		}
 
 		if ( ! empty( $settings['woocommerce_order_tickets'] ) ) {
@@ -100,6 +124,16 @@ final class WooCommerceIntegration {
 	 */
 	public function on_order_paid_or_completed( $order_or_id ): void {
 		$this->handle_order_paid_or_completed( $order_or_id );
+	}
+
+	/**
+	 * Action hook callback delegating to handle_order_refunded().
+	 *
+	 * @param mixed $order_id  WooCommerce order ID or instance.
+	 * @param mixed $refund_id WooCommerce refund ID or instance.
+	 */
+	public function on_order_refunded( $order_id, $refund_id ): void {
+		$this->handle_order_refunded( $order_id, $refund_id );
 	}
 
 	/**
@@ -157,7 +191,7 @@ final class WooCommerceIntegration {
 	}
 
 	/**
-	 * Syncs a paid/completed WooCommerce order to Xalantis CRM and optional Automation Webhook.
+	 * Syncs a paid/completed WooCommerce order to Xalantis CRM, Finance and optional Automation Webhook.
 	 *
 	 * @param mixed $order_or_id Order ID or WC_Order instance.
 	 */
@@ -168,56 +202,135 @@ final class WooCommerceIntegration {
 			return false;
 		}
 
-		if ( method_exists( $order, 'get_meta' ) && '1' === (string) $order->get_meta( self::ORDER_SYNCED_META, true ) ) {
-			return true;
-		}
-
 		$snapshot = $this->extract_order_snapshot( $order );
 
 		if ( '' === $snapshot['email'] ) {
 			return false;
 		}
 
-		$settings = $this->site_settings->all();
-		$synced   = false;
+		$settings           = $this->site_settings->all();
+		$crm_already_synced = method_exists( $order, 'get_meta' ) && '1' === (string) $order->get_meta( self::ORDER_SYNCED_META, true );
+		$crm_synced         = false;
 
-		if ( ! empty( $settings['woocommerce_sync_customers'] ) || ! empty( $settings['woocommerce_sync_orders'] ) ) {
-			$pipeline_uuid = ! empty( $settings['woocommerce_sync_orders'] ) ? (string) $settings['woocommerce_pipeline_uuid'] : '';
-			$stage_uuid    = ! empty( $settings['woocommerce_sync_orders'] ) ? (string) $settings['woocommerce_stage_uuid'] : '';
+		if ( ! $crm_already_synced ) {
+			if ( ! empty( $settings['woocommerce_sync_customers'] ) || ! empty( $settings['woocommerce_sync_orders'] ) ) {
+				$pipeline_uuid = ! empty( $settings['woocommerce_sync_orders'] ) ? (string) $settings['woocommerce_pipeline_uuid'] : '';
+				$stage_uuid    = ! empty( $settings['woocommerce_sync_orders'] ) ? (string) $settings['woocommerce_stage_uuid'] : '';
 
-			$synced = $this->intake_service->submit(
-				array(
-					'destination'        => 'crm',
-					'source'             => 'woocommerce',
-					'email'              => $snapshot['email'],
-					'first_name'         => $snapshot['first_name'],
-					'last_name'          => $snapshot['last_name'],
-					'phone'              => $snapshot['phone'],
-					'company'            => $snapshot['company'],
-					'subject'            => sprintf( 'WooCommerce #%s (%s %s)', $snapshot['order_number'], $snapshot['total'], $snapshot['currency'] ),
-					'message'            => $snapshot['items_summary'],
-					'deal_amount'        => $snapshot['total'],
-					'pipeline_uuid'      => $pipeline_uuid,
-					'stage_uuid'         => $stage_uuid,
-					'newsletter_consent' => $snapshot['optin'],
-					'topic_uuid'         => (string) $settings['woocommerce_checkout_topic_uuid'],
-					'source_url'         => home_url( '/' ),
-				)
-			);
+				$crm_synced = $this->intake_service->submit(
+					array(
+						'destination'        => 'crm',
+						'source'             => 'woocommerce',
+						'email'              => $snapshot['email'],
+						'first_name'         => $snapshot['first_name'],
+						'last_name'          => $snapshot['last_name'],
+						'phone'              => $snapshot['phone'],
+						'company'            => $snapshot['company'],
+						'subject'            => sprintf( 'WooCommerce #%s (%s %s)', $snapshot['order_number'], $snapshot['total'], $snapshot['currency'] ),
+						'message'            => $snapshot['items_summary'],
+						'deal_amount'        => $snapshot['total'],
+						'pipeline_uuid'      => $pipeline_uuid,
+						'stage_uuid'         => $stage_uuid,
+						'newsletter_consent' => $snapshot['optin'],
+						'topic_uuid'         => (string) $settings['woocommerce_checkout_topic_uuid'],
+						'source_url'         => home_url( '/' ),
+					)
+				);
+			}
+
+			$automation_url = (string) $settings['woocommerce_automation_webhook_url'];
+			if ( '' !== $automation_url ) {
+				$this->dispatch_automation_webhook( $automation_url, $snapshot );
+				$crm_synced = true;
+			}
+
+			if ( $crm_synced && method_exists( $order, 'update_meta_data' ) && method_exists( $order, 'save' ) ) {
+				$order->update_meta_data( self::ORDER_SYNCED_META, '1' );
+				$order->save();
+			}
 		}
 
-		$automation_url = (string) $settings['woocommerce_automation_webhook_url'];
-		if ( '' !== $automation_url ) {
-			$this->dispatch_automation_webhook( $automation_url, $snapshot );
-			$synced = true;
+		$finance_synced = false;
+		if ( ! empty( $settings['woocommerce_sync_finance'] ) && null !== $this->finance_sync ) {
+			$finance_synced = $this->finance_sync->sync_order( $order );
 		}
 
-		if ( $synced && method_exists( $order, 'update_meta_data' ) && method_exists( $order, 'save' ) ) {
-			$order->update_meta_data( self::ORDER_SYNCED_META, '1' );
-			$order->save();
+		return $crm_already_synced || $crm_synced || $finance_synced;
+	}
+
+	/**
+	 * Syncs a partial or full WooCommerce refund to Xalantis Finance as a credit note.
+	 *
+	 * @param mixed $order_or_id  WooCommerce order ID or instance.
+	 * @param mixed $refund_or_id WooCommerce refund ID or instance.
+	 */
+	public function handle_order_refunded( $order_or_id, $refund_or_id ): bool {
+		if ( null === $this->finance_sync || empty( $this->site_settings->all()['woocommerce_sync_finance'] ) ) {
+			return false;
 		}
 
-		return $synced;
+		return $this->finance_sync->sync_refund( $order_or_id, $refund_or_id );
+	}
+
+	/**
+	 * Renders Xalantis invoice and credit-note references on My Account > Order Details.
+	 *
+	 * @param mixed $order WC_Order instance.
+	 */
+	public function render_order_finance_summary( $order ): void {
+		if ( ! is_user_logged_in() || ! is_object( $order ) || ! method_exists( $order, 'get_customer_id' ) || ! method_exists( $order, 'get_meta' ) ) {
+			return;
+		}
+
+		if ( (int) $order->get_customer_id() !== get_current_user_id() ) {
+			return;
+		}
+
+		$invoice_number = trim( (string) $order->get_meta( WooCommerceFinanceSyncService::INVOICE_NUMBER_META, true ) );
+		$invoice_status = trim( (string) $order->get_meta( WooCommerceFinanceSyncService::INVOICE_STATUS_META, true ) );
+		$credit_notes   = trim( (string) $order->get_meta( WooCommerceFinanceSyncService::CREDIT_NOTES_META, true ) );
+
+		if ( '' === $invoice_number && '' === $credit_notes ) {
+			return;
+		}
+
+		if ( function_exists( 'wp_enqueue_style' ) ) {
+			wp_enqueue_style( FrontendAssets::STYLE_HANDLE );
+		}
+
+		$status_labels = array(
+			'paid'             => __( 'Paid', 'xalantis' ),
+			'issued'           => __( 'Issued', 'xalantis' ),
+			'partially_paid'   => __( 'Partially paid', 'xalantis' ),
+			'credited'         => __( 'Credited', 'xalantis' ),
+			'overdue'          => __( 'Overdue', 'xalantis' ),
+			'pending_approval' => __( 'Pending approval', 'xalantis' ),
+		);
+		$status_label  = isset( $status_labels[ $invoice_status ] ) ? $status_labels[ $invoice_status ] : '';
+		?>
+		<section class="xalantis-wc-finance-summary" aria-label="<?php esc_attr_e( 'Accounting documents', 'xalantis' ); ?>">
+			<h2><?php esc_html_e( 'Accounting documents', 'xalantis' ); ?></h2>
+			<dl class="xalantis-wc-finance-list">
+				<?php if ( '' !== $invoice_number ) : ?>
+					<div class="xalantis-wc-finance-row">
+						<dt><?php esc_html_e( 'Invoice reference', 'xalantis' ); ?></dt>
+						<dd>
+							<code><?php echo esc_html( $invoice_number ); ?></code>
+							<?php if ( '' !== $status_label ) : ?>
+								<span class="xalantis-job-tag"><?php echo esc_html( $status_label ); ?></span>
+							<?php endif; ?>
+						</dd>
+					</div>
+				<?php endif; ?>
+				<?php if ( '' !== $credit_notes ) : ?>
+					<div class="xalantis-wc-finance-row">
+						<dt><?php esc_html_e( 'Credit notes', 'xalantis' ); ?></dt>
+						<dd><code><?php echo esc_html( $credit_notes ); ?></code></dd>
+					</div>
+				<?php endif; ?>
+			</dl>
+		</section>
+		<?php
 	}
 
 	/**

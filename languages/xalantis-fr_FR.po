@@ -24,6 +24,9 @@ msgstr "Clé API"
 msgid "API key status"
 msgstr "État de la clé API"
 
+msgid "Accounting documents"
+msgstr "Documents comptables"
+
 msgid "Active Xalantis modules"
 msgstr "Modules Xalantis actifs"
 
@@ -48,8 +51,20 @@ msgstr "Visiteurs authentifiés (HMAC)"
 msgid "Authentication required."
 msgstr "Authentification requise."
 
+msgid "Automatic (use WooCommerce tax rates without FNE code)"
+msgstr "Automatique (reprendre les taux de TVA WooCommerce sans code FNE)"
+
 msgid "Automatically identify logged-in WordPress & WooCommerce users"
 msgstr "Identifier automatiquement les utilisateurs WordPress et WooCommerce connectés"
+
+msgid "Automatically issue invoices, record payments and generate credit notes on WooCommerce refunds"
+msgstr "Émettre automatiquement les factures, enregistrer les règlements et générer les avoirs lors des remboursements WooCommerce"
+
+msgid "Bank card (Stripe, PayPal, Paystack…)"
+msgstr "Carte bancaire (Stripe, PayPal, Paystack…)"
+
+msgid "Bank transfer (SEPA / Wire)"
+msgstr "Virement bancaire (SEPA / SWIFT)"
 
 msgid "Blocks & Shortcodes"
 msgstr "Blocs & Shortcodes"
@@ -81,6 +96,9 @@ msgstr "Prise de rendez-vous / Réunion CRM"
 msgid "Capture utm_source, utm_medium, utm_campaign, gclid and fbclid in a cache-safe first-party cookie"
 msgstr "Capturer utm_source, utm_medium, utm_campaign, gclid et fbclid dans un cookie interne compatible cache"
 
+msgid "Cash / Cash on delivery"
+msgstr "Espèces / Paiement à la livraison"
+
 msgid "Chat with us"
 msgstr "Discuter avec nous"
 
@@ -89,6 +107,9 @@ msgstr "UUID de la liste newsletter au paiement"
 
 msgid "Checkout newsletter opt-in"
 msgstr "Inscription newsletter au paiement"
+
+msgid "Cheque"
+msgstr "Chèque"
 
 msgid "Clear log"
 msgstr "Vider le journal"
@@ -123,8 +144,17 @@ msgstr "Consentement cookies (RGPD)"
 msgid "Create CRM Deals on paid orders (specify Pipeline & Stage UUIDs below)"
 msgstr "Créer des opportunités CRM lors des commandes payées (indiquez les UUID ci-dessous)"
 
+msgid "Credit notes"
+msgstr "Avoirs"
+
+msgid "Credited"
+msgstr "Avoir émis"
+
 msgid "Customer & Order sync"
 msgstr "Synchronisation clients & commandes"
+
+msgid "Customer & Order sync (CRM)"
+msgstr "Synchronisation clients & commandes (CRM)"
 
 msgid "Date (UTC)"
 msgstr "Date (UTC)"
@@ -134,6 +164,9 @@ msgstr "Performances dégradées"
 
 msgid "Describe your issue regarding order #%s"
 msgstr "Décrivez votre demande concernant la commande n°%s"
+
+msgid "Discount applied: -%1$s %2$s"
+msgstr "Remise appliquée : -%1$s %2$s"
 
 msgid "Display a double opt-in newsletter checkbox on checkout"
 msgstr "Afficher une case d’inscription newsletter double opt-in sur la page de commande"
@@ -156,6 +189,9 @@ msgstr "Intègre votre bulle de chat temps réel Xalantis Service Desk & IA Esli
 msgid "Enable Live Chat"
 msgstr "Activer le Live Chat"
 
+msgid "Enable the Finance module and grant finance:invoices:write + finance:payments:write on your API key in Xalantis."
+msgstr "Activez le module Finance et accordez les permissions finance:invoices:write + finance:payments:write sur votre clé API dans Xalantis."
+
 msgid "Enabled in Xalantis, but the origin %s is not in the allowed domains of your Public Hub Support surface yet."
 msgstr "Activé dans Xalantis, mais l’origine %s ne figure pas encore dans les domaines autorisés de votre surface Support du Public Hub."
 
@@ -177,8 +213,17 @@ msgstr "Expirée"
 msgid "Expires soon"
 msgstr "Expire bientôt"
 
+msgid "Fallback Finance payment method"
+msgstr "Mode de règlement Finance par défaut"
+
 msgid "Feature"
 msgstr "Fonctionnalité"
+
+msgid "Fee"
+msgstr "Frais"
+
+msgid "Finance module and scopes (finance:invoices:write, finance:payments:write) are active."
+msgstr "Le module Finance et les permissions (finance:invoices:write, finance:payments:write) sont actifs."
 
 msgid "First name"
 msgstr "Prénom"
@@ -228,6 +273,12 @@ msgstr "Dans Xalantis, ouvrez Paramètres > Développeurs > Clés API, puis cré
 msgid "Inbound Webhooks (Real-Time Cache Invalidation)"
 msgstr "Webhooks entrants (invalidation du cache en temps réel)"
 
+msgid "Invoice reference"
+msgstr "Référence de facture"
+
+msgid "Issued"
+msgstr "Émise"
+
 msgid "Job Openings (Schema.org)"
 msgstr "Offres d’emploi (Schema.org)"
 
@@ -246,6 +297,9 @@ msgstr "Nom"
 msgid "Launcher style & position"
 msgstr "Style et position du lanceur"
 
+msgid "Leave blank to use your organisation’s default treasury account in Xalantis Finance."
+msgstr "Laissez vide pour utiliser le compte de trésorerie par défaut de votre organisation dans Xalantis Finance."
+
 msgid "Live Chat"
 msgstr "Live Chat"
 
@@ -263,6 +317,9 @@ msgstr "Live Chat actif"
 
 msgid "Message"
 msgstr "Message"
+
+msgid "Mobile Money (Wave, Orange, MTN, Moov…)"
+msgstr "Mobile Money (Wave, Orange, MTN, Moov…)"
 
 msgid "My Account SAV tickets"
 msgstr "Tickets SAV dans Mon compte"
@@ -306,14 +363,38 @@ msgstr "Ouvrir les réglages Xalantis"
 msgid "Open a support ticket"
 msgstr "Ouvrir un ticket de support"
 
+msgid "Order #%s"
+msgstr "Commande n°%s"
+
 msgid "Order Deal Pipeline & Stage UUIDs"
 msgstr "UUID du pipeline et de l’étape des commandes"
+
+msgid "Order adjustment"
+msgstr "Ajustement de commande"
 
 msgid "Organisation"
 msgstr "Organisation"
 
+msgid "Other"
+msgstr "Autre"
+
+msgid "Overdue"
+msgstr "En retard"
+
+msgid "Paid"
+msgstr "Payée"
+
+msgid "Partially paid"
+msgstr "Partiellement payée"
+
 msgid "Pause live visitor presence signal until WP Consent API statistics consent is granted"
 msgstr "Suspendre le signal de présence visiteur tant que le consentement statistiques (WP Consent API) n’est pas accordé"
+
+msgid "Payment of %1$s %2$s recorded in Xalantis Finance."
+msgstr "Règlement de %1$s %2$s enregistré dans Xalantis Finance."
+
+msgid "Pending approval"
+msgstr "En attente de validation"
 
 msgid "Pending items in retry queue: %d"
 msgstr "Éléments en attente dans la file de renvoi : %d"
@@ -366,6 +447,9 @@ msgstr "Les envois en file d’attente ont été traités."
 msgid "Read full article"
 msgstr "Lire l’article complet"
 
+msgid "Ready"
+msgstr "Prêt"
+
 msgid "Ready to collect double opt-in subscriptions with %s."
 msgstr "Prêt à collecter des inscriptions double opt-in avec %s."
 
@@ -374,6 +458,9 @@ msgstr "Prêt à être intégré sur ce site avec le shortcode %s."
 
 msgid "Ready to render searchable FAQ & articles with %s."
 msgstr "Prêt à afficher la FAQ et les articles recherchables avec %s."
+
+msgid "Ready to sync WooCommerce invoices, payments and refund credit notes."
+msgstr "Prêt à synchroniser les factures, règlements et avoirs de remboursement WooCommerce."
 
 msgid "Ready with %s and WooCommerce SAV."
 msgstr "Prêt avec %s et le SAV WooCommerce."
@@ -396,11 +483,17 @@ msgstr "Supprimer le secret"
 msgid "Remove the API key"
 msgstr "Supprimer la clé API"
 
+msgid "Requires an API key with the finance:invoices:write and finance:payments:write scopes."
+msgstr "Nécessite une clé API disposant des permissions finance:invoices:write et finance:payments:write."
+
 msgid "Requires an active CRM module and the crm:collect scope on this API key."
 msgstr "Nécessite le module CRM actif et la permission crm:collect sur cette clé API."
 
 msgid "Requires an active CRM module and the crm:write scope."
 msgstr "Nécessite le module CRM actif et la permission crm:write."
+
+msgid "Requires an active Finance module and the finance:invoices:write + finance:payments:write scopes."
+msgstr "Nécessite le module Finance actif et les permissions finance:invoices:write + finance:payments:write."
 
 msgid "Requires an active Service Desk module and the knowledge:read scope."
 msgstr "Nécessite le module Service Desk actif et la permission knowledge:read."
@@ -441,6 +534,9 @@ msgstr "Enregistrer le secret webhook"
 msgid "Scheduled maintenance"
 msgstr "Maintenance planifiée"
 
+msgid "Scopes required"
+msgstr "Permissions requises"
+
 msgid "Search \"Xalantis\" in the Gutenberg Block Inserter (+) or paste any shortcode below."
 msgstr "Recherchez « Xalantis » dans l’outil d’insertion de blocs Gutenberg (+) ou collez l’un des shortcodes ci-dessous."
 
@@ -471,8 +567,17 @@ msgstr "Réglages"
 msgid "Settings have been saved."
 msgstr "Les réglages ont été enregistrés."
 
+msgid "Shipping"
+msgstr "Livraison"
+
+msgid "Shipping (%s)"
+msgstr "Livraison (%s)"
+
 msgid "Stage UUID"
 msgstr "UUID de l’étape"
+
+msgid "Standard gateways (Stripe, PayPal, Wave, Orange Money, COD, BACS, Cheque) are mapped automatically; this fallback applies to custom gateways."
+msgstr "Les passerelles courantes (Stripe, PayPal, Wave, Orange Money, paiement à la livraison, virement, chèque) sont reconnues automatiquement ; ce choix s’applique aux passerelles personnalisées."
 
 msgid "Status"
 msgstr "Statut"
@@ -501,8 +606,23 @@ msgstr "Widget de support"
 msgid "Sync WooCommerce customers and companies to Xalantis CRM"
 msgstr "Synchroniser les clients et sociétés WooCommerce vers le CRM Xalantis"
 
+msgid "TVA — Standard rate"
+msgstr "TVA — Taux normal"
+
+msgid "TVAB — Reduced rate"
+msgstr "TVAB — Taux réduit"
+
+msgid "TVAC — Conventional exemption (0%)"
+msgstr "TVAC — Exonération conventionnelle (0 %)"
+
+msgid "TVAD — Statutory exemption (0%, TEE / RME)"
+msgstr "TVAD — Exonération légale (0 %, TEE / RME)"
+
 msgid "Target"
 msgstr "Cible"
+
+msgid "Tax regime / FNE tax code (optional)"
+msgstr "Régime de taxe / Code FNE (optionnel)"
 
 msgid "Test the connection"
 msgstr "Tester la connexion"
@@ -552,6 +672,9 @@ msgstr "Ce site utilise la clé API définie dans wp-config.php (%s)."
 msgid "Ticket Category UUID (optional)"
 msgstr "UUID de catégorie de ticket (optionnel)"
 
+msgid "Treasury Wallet Sub-Account UUID (optional)"
+msgstr "UUID du sous-compte de trésorerie (optionnel)"
+
 msgid "UTM & click-ID tracking"
 msgstr "Suivi UTM & identifiants publicitaires"
 
@@ -579,14 +702,32 @@ msgstr "Lorsque vous envoyez une demande de contact, un ticket de support, une i
 msgid "WooCommerce"
 msgstr "WooCommerce"
 
+msgid "WooCommerce Finance sync"
+msgstr "Synchronisation WooCommerce Finance"
+
+msgid "WooCommerce Integration (CRM, Finance, SAV & Automations)"
+msgstr "Intégration WooCommerce (CRM, Finance, SAV & Automatisations)"
+
 msgid "WooCommerce Integration (CRM, SAV & Automations)"
 msgstr "Intégration WooCommerce (CRM, SAV & Automatisations)"
+
+msgid "WooCommerce Order #%s"
+msgstr "Commande WooCommerce n°%s"
+
+msgid "WooCommerce refund #%1$d on order #%2$s"
+msgstr "Remboursement WooCommerce n°%1$d sur la commande n°%2$s"
 
 msgid "Xalantis"
 msgstr "Xalantis"
 
 msgid "Xalantis Automation Webhook URL"
 msgstr "URL de webhook d’automatisation Xalantis"
+
+msgid "Xalantis Finance (Invoices, Payments & Refunds)"
+msgstr "Xalantis Finance (Factures, Règlements & Avoirs)"
+
+msgid "Xalantis Finance (WooCommerce)"
+msgstr "Xalantis Finance (WooCommerce)"
 
 msgid "Xalantis Form Embed"
 msgstr "Formulaire Xalantis intégré"
@@ -602,6 +743,15 @@ msgstr "Santé de la connexion et de la file Xalantis"
 
 msgid "Xalantis could not be reached right now. Try testing the connection again in a moment."
 msgstr "Impossible de joindre Xalantis pour le moment. Réessayez de tester la connexion dans un instant."
+
+msgid "Xalantis credit note %1$s issued for refund #%2$d."
+msgstr "Avoir Xalantis %1$s émis pour le remboursement n°%2$d."
+
+msgid "Xalantis invoice %s created and awaiting approval before payment recording."
+msgstr "Facture Xalantis %s créée et en attente de validation avant l’enregistrement du règlement."
+
+msgid "Xalantis invoice %s issued."
+msgstr "Facture Xalantis %s émise."
 
 msgid "Xalantis is connected and healthy"
 msgstr "Xalantis est connecté et opérationnel"
@@ -620,6 +770,12 @@ msgstr "Sections Xalantis"
 
 msgid "Yes"
 msgstr "Oui"
+
+msgid "Yes (ready)"
+msgstr "Oui (prêt)"
+
+msgid "Yes (scopes unverified)"
+msgstr "Oui (permissions non vérifiées)"
 
 msgid "You are not allowed to access this order."
 msgstr "Vous n’êtes pas autorisé à accéder à cette commande."
