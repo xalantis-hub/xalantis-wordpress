@@ -22,7 +22,9 @@ use Xalantis\WordPress\Frontend\StatusBadgeShortcode;
 use Xalantis\WordPress\Frontend\SupportWidgetShortcode;
 use Xalantis\WordPress\Frontend\XalantisFormEmbed;
 use Xalantis\WordPress\Http\ApiClient;
+use Xalantis\WordPress\Integrations\FormBuildersBridge;
 use Xalantis\WordPress\Integrations\LeadTicketIntakeService;
+use Xalantis\WordPress\Integrations\WooCommerceIntegration;
 use Xalantis\WordPress\Logging\SyncLogger;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Security\SecretBox;
@@ -238,6 +240,8 @@ final class Plugin {
 		( new JobsShortcode( $probe, $settings, $base_url ) )->register();
 		( new KnowledgeShortcode( $api_client_provider, $probe, $settings, $base_url ) )->register();
 		( new EventsShortcode( $probe, $settings, $base_url ) )->register();
+		( new FormBuildersBridge( $settings, $intake_service ) )->register();
+		( new WooCommerceIntegration( $settings, $intake_service, $this->sync_logger() ) )->register();
 
 		if ( is_admin() ) {
 			( new SettingsPage(
