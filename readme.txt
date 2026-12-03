@@ -38,7 +38,7 @@ This official plugin connects your WordPress and WooCommerce site to your Xalant
 
 1. Install and activate the plugin.
 2. **Startup plan (no API key needed)**: open the **Xalantis** menu in WordPress, enter your Public Hub slug (from `/o/{slug}`) on the *Connection* tab, or paste your Live Chat *Website Token* on the *Live Chat* tab.
-3. **Pro / Enterprise plans**: in Xalantis, open *Settings > Developers > API keys*, create a scoped key (`crm:collect`, `crm:contacts:write`, `tickets:write`, `knowledge:read`, `forms:read`) and paste it in the *Xalantis > Connection* tab (or define `XALANTIS_API_KEY` in `wp-config.php`).
+3. **Pro / Enterprise plans**: in Xalantis, open *Settings > Developers > API keys*, create a scoped key (`crm:collect`, `crm:write`, `tickets:write`, `knowledge:read`, `forms:read`) and paste it in the *Xalantis > Connection* tab (or define `XALANTIS_API_KEY` in `wp-config.php`).
 4. Search **Xalantis** in the Gutenberg Block Inserter (`+`) or paste any shortcode from *Xalantis > Blocks & Shortcodes*.
 
 To keep secrets in `wp-config.php`:

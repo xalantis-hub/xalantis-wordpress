@@ -466,7 +466,7 @@ final class SettingsPage {
 							'<code>[xalantis_contact_form]</code>'
 						);
 					} else {
-						esc_html_e( 'Requires an active CRM module and the crm:contacts:write scope.', 'xalantis' );
+						esc_html_e( 'Requires an active CRM module and the crm:write scope.', 'xalantis' );
 					}
 					?>
 				</td>
@@ -498,7 +498,7 @@ final class SettingsPage {
 							'<code>[xalantis_kb]</code>'
 						);
 					} else {
-						esc_html_e( 'Requires an active Knowledge Base module and the knowledge:read scope.', 'xalantis' );
+						esc_html_e( 'Requires an active Service Desk module and the knowledge:read scope.', 'xalantis' );
 					}
 					?>
 				</td>

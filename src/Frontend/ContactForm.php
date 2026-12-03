@@ -431,18 +431,27 @@ final class ContactForm {
 	 * @param string               $source_url Validated absolute source URL.
 	 */
 	private function process_input( array $input, string $source_url ): string {
-		$name    = isset( $input['xalantis_name'] ) && is_string( $input['xalantis_name'] ) ? trim( sanitize_text_field( $input['xalantis_name'] ) ) : '';
-		$email   = isset( $input['xalantis_email'] ) && is_string( $input['xalantis_email'] ) ? trim( sanitize_email( $input['xalantis_email'] ) ) : '';
-		$subject = isset( $input['xalantis_subject'] ) && is_string( $input['xalantis_subject'] ) ? trim( sanitize_text_field( $input['xalantis_subject'] ) ) : '';
-		$message = isset( $input['xalantis_message'] ) && is_string( $input['xalantis_message'] ) ? trim( sanitize_textarea_field( $input['xalantis_message'] ) ) : '';
+		$raw_name = $input['xalantis_name'] ?? ( $input['name'] ?? '' );
+		$raw_mail = $input['xalantis_email'] ?? ( $input['email'] ?? '' );
+		$raw_subj = $input['xalantis_subject'] ?? ( $input['subject'] ?? '' );
+		$raw_msg  = $input['xalantis_message'] ?? ( $input['message'] ?? '' );
+		$raw_mode = $input['xalantis_mode'] ?? ( $input['mode'] ?? 'crm' );
+
+		$name    = is_string( $raw_name ) ? trim( sanitize_text_field( $raw_name ) ) : '';
+		$email   = is_string( $raw_mail ) ? trim( sanitize_email( $raw_mail ) ) : '';
+		$subject = is_string( $raw_subj ) ? trim( sanitize_text_field( $raw_subj ) ) : '';
+		$message = is_string( $raw_msg ) ? trim( sanitize_textarea_field( $raw_msg ) ) : '';
 
 		if ( '' === $name || '' === $email || ! is_email( $email ) || '' === $subject || '' === $message ) {
 			return self::STATUS_INVALID;
 		}
 
-		$mode = isset( $input['xalantis_mode'] ) && is_string( $input['xalantis_mode'] ) && in_array( $input['xalantis_mode'], array( 'crm', 'ticket', 'both' ), true )
-			? $input['xalantis_mode']
+		$mode  = is_string( $raw_mode ) && in_array( $raw_mode, array( 'crm', 'ticket', 'both' ), true )
+			? $raw_mode
 			: 'crm';
+		$phone = $input['xalantis_phone'] ?? ( $input['phone'] ?? '' );
+		$comp  = $input['xalantis_company'] ?? ( $input['company'] ?? '' );
+		$attr  = $input['attribution'] ?? ( $input['utm'] ?? array() );
 
 		$ok = $this->intake_service->submit(
 			array(
@@ -450,17 +459,17 @@ final class ContactForm {
 				'source'             => 'contact_form',
 				'name'               => $name,
 				'email'              => $email,
-				'phone'              => isset( $input['xalantis_phone'] ) && is_string( $input['xalantis_phone'] ) ? $input['xalantis_phone'] : '',
-				'company'            => isset( $input['xalantis_company'] ) && is_string( $input['xalantis_company'] ) ? $input['xalantis_company'] : '',
+				'phone'              => is_string( $phone ) ? $phone : '',
+				'company'            => is_string( $comp ) ? $comp : '',
 				'subject'            => $subject,
 				'message'            => $message,
-				'category_uuid'      => $input['xalantis_category_uuid'] ?? '',
-				'pipeline_uuid'      => $input['xalantis_pipeline_uuid'] ?? '',
-				'stage_uuid'         => $input['xalantis_stage_uuid'] ?? '',
-				'topic_uuid'         => $input['xalantis_topic_uuid'] ?? '',
-				'newsletter_consent' => ! empty( $input['xalantis_newsletter_optin'] ),
+				'category_uuid'      => $input['xalantis_category_uuid'] ?? ( $input['category_uuid'] ?? '' ),
+				'pipeline_uuid'      => $input['xalantis_pipeline_uuid'] ?? ( $input['pipeline_uuid'] ?? '' ),
+				'stage_uuid'         => $input['xalantis_stage_uuid'] ?? ( $input['stage_uuid'] ?? '' ),
+				'topic_uuid'         => $input['xalantis_topic_uuid'] ?? ( $input['topic_uuid'] ?? '' ),
+				'newsletter_consent' => ! empty( $input['xalantis_newsletter_optin'] ) || ! empty( $input['newsletter_optin'] ),
 				'source_url'         => $source_url,
-				'attribution'        => isset( $input['attribution'] ) && is_array( $input['attribution'] ) ? $input['attribution'] : array(),
+				'attribution'        => is_array( $attr ) ? $attr : array(),
 			)
 		);
 

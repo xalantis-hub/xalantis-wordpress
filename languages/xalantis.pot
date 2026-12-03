@@ -395,10 +395,10 @@ msgstr ""
 msgid "Requires an active CRM module and the crm:collect scope on this API key."
 msgstr ""
 
-msgid "Requires an active CRM module and the crm:contacts:write scope."
+msgid "Requires an active CRM module and the crm:write scope."
 msgstr ""
 
-msgid "Requires an active Knowledge Base module and the knowledge:read scope."
+msgid "Requires an active Service Desk module and the knowledge:read scope."
 msgstr ""
 
 msgid "Requires an active Service Desk module and the tickets:write scope."
