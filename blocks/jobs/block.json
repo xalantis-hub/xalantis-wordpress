@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/jobs",
+	"title": "Xalantis — Job Openings (Careers)",
+	"category": "xalantis",
+	"icon": "id-alt",
+	"description": "Displays live job offers from your Xalantis Careers feed with Schema.org JobPosting SEO.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"public_slug": {
+			"type": "string",
+			"default": ""
+		},
+		"limit": {
+			"type": "number",
+			"default": 10
+		},
+		"department": {
+			"type": "string",
+			"default": ""
+		},
+		"schema": {
+			"type": "boolean",
+			"default": true
+		}
+	}
+}

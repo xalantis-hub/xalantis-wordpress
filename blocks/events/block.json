@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/events",
+	"title": "Xalantis — Prospect Events",
+	"category": "xalantis",
+	"icon": "megaphone",
+	"description": "Embeds your Xalantis B2B event registration surface.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"public_slug": {
+			"type": "string",
+			"default": ""
+		},
+		"event_slug": {
+			"type": "string",
+			"default": ""
+		},
+		"height": {
+			"type": "number",
+			"default": 640
+		}
+	}
+}

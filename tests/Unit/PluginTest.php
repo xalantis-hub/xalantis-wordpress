@@ -47,7 +47,7 @@ final class PluginTest extends TestCase {
 		Functions\when( 'plugin_basename' )->justReturn( 'xalantis/xalantis.php' );
 		Functions\when( 'load_plugin_textdomain' )->justReturn( true );
 		Functions\expect( 'wp_salt' )->never();
-		Functions\expect( 'add_shortcode' )->twice();
+		Functions\expect( 'add_shortcode' )->times( 4 );
 		Actions\expectAdded( 'admin_menu' )->never();
 
 		Plugin::boot( '/plugins/xalantis/xalantis.php' );
@@ -63,7 +63,7 @@ final class PluginTest extends TestCase {
 		Functions\when( 'plugin_basename' )->justReturn( 'xalantis/xalantis.php' );
 		Functions\when( 'load_plugin_textdomain' )->justReturn( true );
 		Functions\when( 'plugins_url' )->justReturn( 'https://example.com/wp-content/plugins/xalantis/assets/images/xalantis-logo.svg' );
-		Functions\expect( 'add_shortcode' )->twice();
+		Functions\expect( 'add_shortcode' )->times( 4 );
 
 		Actions\expectAdded( 'admin_menu' )->once();
 		Actions\expectAdded( 'admin_post_xalantis_save_api_key' )->once();

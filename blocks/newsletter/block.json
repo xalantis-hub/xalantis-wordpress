@@ -1,0 +1,37 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/newsletter",
+	"title": "Xalantis — Newsletter (Double Opt-in)",
+	"category": "xalantis",
+	"icon": "email-alt",
+	"description": "Collects GDPR double opt-in newsletter sign-ups into Xalantis CRM.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"button_label": {
+			"type": "string",
+			"default": ""
+		},
+		"topic_uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"audience_uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"consent_text": {
+			"type": "string",
+			"default": ""
+		},
+		"show_name": {
+			"type": "boolean",
+			"default": false
+		}
+	}
+}

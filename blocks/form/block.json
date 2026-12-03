@@ -1,0 +1,29 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/form",
+	"title": "Xalantis — Form Embed",
+	"category": "xalantis",
+	"icon": "clipboard",
+	"description": "Embeds a published Xalantis Form (/f/{slug}/embed).",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"slug": {
+			"type": "string",
+			"default": ""
+		},
+		"height": {
+			"type": "number",
+			"default": 640
+		},
+		"title": {
+			"type": "string",
+			"default": ""
+		}
+	}
+}

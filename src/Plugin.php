@@ -10,7 +10,10 @@ namespace Xalantis\WordPress;
 use Closure;
 use Xalantis\WordPress\Admin\SettingsPage;
 use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Frontend\FrontendAssets;
+use Xalantis\WordPress\Frontend\LiveChatInjector;
 use Xalantis\WordPress\Frontend\NewsletterForm;
+use Xalantis\WordPress\Frontend\StatusBadgeShortcode;
 use Xalantis\WordPress\Frontend\SupportWidgetShortcode;
 use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Logging\SyncLogger;
@@ -208,11 +211,15 @@ final class Plugin {
 		}
 
 		$api_client_provider = Closure::fromCallable( array( $this, 'api_client' ) );
+		$secret_store_getter = Closure::fromCallable( array( $this, 'credential_store' ) );
 
 		$this->connection_probe()->register_refresh( $api_client_provider );
 		$this->retry_queue()->register();
 
+		( new FrontendAssets( $this->plugin_file, $this->site_settings() ) )->register();
+		( new LiveChatInjector( $this->site_settings(), $secret_store_getter, $this->api_base_url() ) )->register();
 		( new SupportWidgetShortcode( $this->connection_probe(), $this->site_settings(), $this->api_base_url() ) )->register();
+		( new StatusBadgeShortcode( $this->connection_probe(), $this->site_settings(), $this->api_base_url() ) )->register();
 		( new NewsletterForm( $api_client_provider, $this->connection_probe(), $this->retry_queue() ) )->register();
 
 		if ( is_admin() ) {

@@ -1,0 +1,41 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/booking",
+	"title": "Xalantis — Calendar Booking",
+	"category": "xalantis",
+	"icon": "calendar-alt",
+	"description": "Embeds Xalantis appointment scheduling or CRM commercial meeting links.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"public_slug": {
+			"type": "string",
+			"default": ""
+		},
+		"meeting_slug": {
+			"type": "string",
+			"default": ""
+		},
+		"offer_uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"display": {
+			"type": "string",
+			"default": "inline"
+		},
+		"button_label": {
+			"type": "string",
+			"default": ""
+		},
+		"height": {
+			"type": "number",
+			"default": 680
+		}
+	}
+}

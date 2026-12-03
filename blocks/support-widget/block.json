@@ -1,0 +1,33 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/support-widget",
+	"title": "Xalantis — Support Widget",
+	"category": "xalantis",
+	"icon": "sos",
+	"description": "Embeds your Xalantis Service Desk support portal iframe.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"title": {
+			"type": "string",
+			"default": ""
+		},
+		"width": {
+			"type": "number",
+			"default": 380
+		},
+		"height": {
+			"type": "number",
+			"default": 680
+		},
+		"locale": {
+			"type": "string",
+			"default": ""
+		}
+	}
+}

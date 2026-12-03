@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/status-badge",
+	"title": "Xalantis — Service Status Badge",
+	"category": "xalantis",
+	"icon": "yes-alt",
+	"description": "Shows real-time operational status from your Xalantis Status Page.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"public_slug": {
+			"type": "string",
+			"default": ""
+		}
+	}
+}

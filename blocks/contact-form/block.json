@@ -1,0 +1,53 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "xalantis/contact-form",
+	"title": "Xalantis — Contact & Support Form",
+	"category": "xalantis",
+	"icon": "feedback",
+	"description": "Delivers contact leads to Xalantis CRM or support requests to Service Desk.",
+	"textdomain": "xalantis",
+	"editorScript": "xalantis-blocks-editor",
+	"style": "xalantis-frontend",
+	"supports": {
+		"html": false
+	},
+	"attributes": {
+		"mode": {
+			"type": "string",
+			"default": "crm"
+		},
+		"form_slug": {
+			"type": "string",
+			"default": ""
+		},
+		"button_label": {
+			"type": "string",
+			"default": ""
+		},
+		"category_uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"pipeline_uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"stage_uuid": {
+			"type": "string",
+			"default": ""
+		},
+		"show_phone": {
+			"type": "boolean",
+			"default": true
+		},
+		"show_company": {
+			"type": "boolean",
+			"default": true
+		},
+		"newsletter_optin": {
+			"type": "boolean",
+			"default": false
+		}
+	}
+}
