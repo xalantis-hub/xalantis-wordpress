@@ -39,8 +39,17 @@ final class NewsletterFormTest extends TestCase {
 
 		Functions\stubTranslationFunctions();
 		Functions\stubEscapeFunctions();
+		NewsletterForm::reset_instance_counter();
 
 		Functions\when( 'wp_unslash' )->returnArg();
+		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
+		Functions\when( 'wp_enqueue_style' )->justReturn( null );
+		Functions\when( 'wp_enqueue_script' )->justReturn( null );
+		Functions\when( 'rest_url' )->alias(
+			static function ( string $path = '' ): string {
+				return 'https://www.acme.example/wp-json/' . ltrim( $path, '/' );
+			}
+		);
 		Functions\when( 'sanitize_text_field' )->alias(
 			static function ( string $value ): string {
 				return trim( strip_tags( $value ) );
@@ -66,7 +75,11 @@ final class NewsletterFormTest extends TestCase {
 				return 'https://www.acme.example/wp-admin/' . ltrim( $path, '/' );
 			}
 		);
-		Functions\when( 'home_url' )->justReturn( 'https://www.acme.example/' );
+		Functions\when( 'home_url' )->alias(
+			static function ( string $path = '/' ): string {
+				return 'https://www.acme.example/' . ltrim( $path, '/' );
+			}
+		);
 		Functions\when( 'wp_get_referer' )->justReturn( 'https://www.acme.example/newsletter/' );
 		Functions\when( 'get_locale' )->justReturn( 'fr_FR' );
 		Functions\when( 'wp_salt' )->justReturn( str_repeat( 's', 64 ) );
@@ -105,6 +118,7 @@ final class NewsletterFormTest extends TestCase {
 			->once()
 			->with( NewsletterForm::SHORTCODE_TAG, array( $form, 'render' ) );
 		Actions\expectAdded( 'init' )->once()->with( array( $form, 'register_block' ) );
+		Actions\expectAdded( 'rest_api_init' )->once()->with( array( $form, 'register_rest_routes' ) );
 		Actions\expectAdded( 'admin_post_' . NewsletterForm::SUBMIT_ACTION )->once()->with( array( $form, 'handle_submission' ) );
 		Actions\expectAdded( 'admin_post_nopriv_' . NewsletterForm::SUBMIT_ACTION )->once()->with( array( $form, 'handle_submission' ) );
 		Filters\expectAdded( 'removable_query_args' )->once()->with( array( $form, 'add_removable_query_arg' ) );
@@ -202,6 +216,50 @@ final class NewsletterFormTest extends TestCase {
 		self::assertSame( 'a1b2c3d4-e5f6-4890-abcd-ef1234567890', $decoded_body['topic_uuid'] );
 		self::assertTrue( $decoded_body['consent']['accepted'] );
 		self::assertSame( 'https://www.acme.example/newsletter/', $decoded_body['consent']['source_url'] );
+	}
+
+	public function test_submission_anchors_relative_wp_http_referer_to_absolute_home_url(): void {
+		Functions\when( 'wp_verify_nonce' )->justReturn( 1 );
+		Functions\when( 'wp_get_referer' )->justReturn( '/page-audit-xalantis/' );
+		Functions\when( 'wp_remote_request' )->alias(
+			function ( string $url, array $args ): array {
+				$this->last_request = array(
+					'url'  => $url,
+					'args' => $args,
+				);
+
+				return array(
+					'response' => array( 'code' => 202 ),
+					'body'     => '{"success":true,"data":{"status":"pending_confirmation"},"message":null}',
+					'headers'  => array(),
+				);
+			}
+		);
+		Functions\when( 'wp_remote_retrieve_response_code' )->justReturn( 202 );
+		Functions\when( 'wp_remote_retrieve_body' )->justReturn( '{"success":true,"data":{"status":"pending_confirmation"},"message":null}' );
+
+		$_POST['xalantis_newsletter_nonce'] = 'valid-nonce';
+		$_POST['xalantis_email']            = 'awa@example.com';
+		$_POST['xalantis_consent']          = '1';
+
+		try {
+			$this->make_form( $this->make_client() )->handle_submission();
+			self::fail( 'Expected redirect.' );
+		} catch ( RuntimeException $exception ) {
+			self::assertSame( 'redirected', $exception->getMessage() );
+		}
+
+		$decoded_body = json_decode( $this->last_request['args']['body'], true );
+		self::assertSame( 'https://www.acme.example/page-audit-xalantis/', $decoded_body['consent']['source_url'] );
+	}
+
+	public function test_multiple_forms_on_same_page_generate_unique_html_ids(): void {
+		$form   = $this->make_form( $this->make_client() );
+		$first  = $form->render();
+		$second = $form->render();
+
+		self::assertStringContainsString( 'id="xalantis-newsletter-email"', $first );
+		self::assertStringContainsString( 'id="xalantis-newsletter-email-2"', $second );
 	}
 
 	private function make_client(): ApiClient {

@@ -24,6 +24,8 @@ final class SupportWidgetShortcodeTest extends TestCase {
 
 		Functions\stubTranslationFunctions();
 		Functions\stubEscapeFunctions();
+		Functions\when( 'get_locale' )->justReturn( 'en_US' );
+		Functions\when( 'wp_enqueue_style' )->justReturn( null );
 
 		Functions\when( 'get_option' )->alias(
 			function ( string $name ) {

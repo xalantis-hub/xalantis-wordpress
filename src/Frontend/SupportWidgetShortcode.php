@@ -8,15 +8,17 @@
 namespace Xalantis\WordPress\Frontend;
 
 use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
+use Xalantis\WordPress\Settings\SiteSettings;
 
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Embeds the canonical Xalantis support widget iframe (ADR-0106, ADR-0271).
+ * Embeds the canonical Xalantis support widget iframe (ADR-0106, ADR-0276).
  *
- * The iframe URL always comes from the connection probe report, never from
- * user-supplied attributes, and is only rendered when the probe confirmed that
- * the widget is available and this site's origin is in the allowlist.
+ * The iframe URL comes from the verified connection probe report (or from the
+ * configured Public Hub slug on Startup plans without API keys), never from
+ * untrusted visitor attributes.
  */
 final class SupportWidgetShortcode {
 
@@ -36,12 +38,34 @@ final class SupportWidgetShortcode {
 	private ConnectionProbe $connection_probe;
 
 	/**
+	 * Optional site settings for Startup fallback slug.
+	 *
+	 * @var SiteSettings|null
+	 */
+	private ?SiteSettings $site_settings;
+
+	/**
+	 * Active Xalantis base URL.
+	 *
+	 * @var string
+	 */
+	private string $api_base_url;
+
+	/**
 	 * Builds the shortcode handler.
 	 *
-	 * @param ConnectionProbe $connection_probe Connection probe service.
+	 * @param ConnectionProbe   $connection_probe Connection probe service.
+	 * @param SiteSettings|null $site_settings    Optional site settings for Startup mode.
+	 * @param string            $api_base_url     Active Xalantis base URL.
 	 */
-	public function __construct( ConnectionProbe $connection_probe ) {
+	public function __construct(
+		ConnectionProbe $connection_probe,
+		?SiteSettings $site_settings = null,
+		string $api_base_url = ApiBaseUrlResolver::DEFAULT_API_BASE_URL
+	) {
 		$this->connection_probe = $connection_probe;
+		$this->site_settings    = $site_settings;
+		$this->api_base_url     = rtrim( $api_base_url, '/' );
 	}
 
 	/**
@@ -60,6 +84,18 @@ final class SupportWidgetShortcode {
 			return;
 		}
 
+		$block_dir = dirname( __DIR__, 2 ) . '/blocks/support-widget';
+
+		if ( file_exists( $block_dir . '/block.json' ) ) {
+			register_block_type(
+				$block_dir,
+				array(
+					'render_callback' => array( $this, 'render' ),
+				)
+			);
+			return;
+		}
+
 		register_block_type(
 			self::BLOCK_NAME,
 			array(
@@ -69,19 +105,22 @@ final class SupportWidgetShortcode {
 	}
 
 	/**
-	 * Renders the support widget iframe when the connection report confirms it is embeddable.
+	 * Renders the support widget iframe when embeddable.
 	 *
 	 * @param array<string, mixed>|string $attributes Shortcode or block attributes.
 	 */
 	public function render( $attributes = array() ): string {
-		$report = $this->connection_probe->stored_report();
+		$widget_url = $this->resolve_widget_url();
 
-		if ( null === $report || ! $report->is_support_widget_embeddable() ) {
+		if ( null === $widget_url ) {
 			return '';
 		}
 
-		$widget_url = (string) $report->support_widget_url();
-		$atts       = is_array( $attributes ) ? $attributes : array();
+		if ( function_exists( 'wp_enqueue_style' ) ) {
+			wp_enqueue_style( 'xalantis-frontend' );
+		}
+
+		$atts = is_array( $attributes ) ? $attributes : array();
 
 		$title  = isset( $atts['title'] ) && is_string( $atts['title'] ) && '' !== trim( $atts['title'] )
 			? trim( $atts['title'] )
@@ -93,8 +132,10 @@ final class SupportWidgetShortcode {
 			? (int) $atts['height']
 			: self::DEFAULT_HEIGHT;
 
-		if ( isset( $atts['locale'] ) && is_string( $atts['locale'] ) && 1 === preg_match( '/^[a-z]{2}\z/', $atts['locale'] ) ) {
-			$widget_url .= '?' . http_build_query( array( 'locale' => $atts['locale'] ), '', '&', PHP_QUERY_RFC3986 );
+		$locale = $this->resolve_locale( $atts );
+
+		if ( '' !== $locale ) {
+			$widget_url .= '?' . http_build_query( array( 'locale' => $locale ), '', '&', PHP_QUERY_RFC3986 );
 		}
 
 		return sprintf(
@@ -104,5 +145,45 @@ final class SupportWidgetShortcode {
 			$width,
 			$height
 		);
+	}
+
+	/**
+	 * Determines the canonical widget URL from the verified probe or Startup fallback slug.
+	 */
+	private function resolve_widget_url(): ?string {
+		$report = $this->connection_probe->stored_report();
+
+		if ( null !== $report ) {
+			return $report->is_support_widget_embeddable() ? $report->support_widget_url() : null;
+		}
+
+		if ( null !== $this->site_settings && '' !== $this->site_settings->public_slug() ) {
+			return $this->api_base_url . '/o/' . rawurlencode( $this->site_settings->public_slug() ) . '/support/widget';
+		}
+
+		return null;
+	}
+
+	/**
+	 * Resolves the 2-letter widget locale from explicit attributes or WordPress site locale.
+	 *
+	 * @param array<string, mixed> $atts Shortcode or block attributes.
+	 */
+	private function resolve_locale( array $atts ): string {
+		if ( isset( $atts['locale'] ) && is_string( $atts['locale'] ) && 1 === preg_match( '/^[a-z]{2}\z/', $atts['locale'] ) ) {
+			return $atts['locale'];
+		}
+
+		if ( function_exists( 'get_locale' ) ) {
+			$site_locale = strtolower( trim( (string) get_locale() ) );
+			if ( '' !== $site_locale && 0 !== strpos( $site_locale, 'en' ) ) {
+				$short = substr( $site_locale, 0, 2 );
+				if ( 1 === preg_match( '/^[a-z]{2}\z/', $short ) ) {
+					return $short;
+				}
+			}
+		}
+
+		return '';
 	}
 }

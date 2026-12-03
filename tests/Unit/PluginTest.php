@@ -44,6 +44,8 @@ final class PluginTest extends TestCase {
 	public function test_register_hooks_skips_admin_screens_on_the_front_end(): void {
 		Functions\when( 'is_admin' )->justReturn( false );
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
+		Functions\when( 'plugin_basename' )->justReturn( 'xalantis/xalantis.php' );
+		Functions\when( 'load_plugin_textdomain' )->justReturn( true );
 		Functions\expect( 'wp_salt' )->never();
 		Functions\expect( 'add_shortcode' )->twice();
 		Actions\expectAdded( 'admin_menu' )->never();
@@ -59,6 +61,7 @@ final class PluginTest extends TestCase {
 		Functions\when( 'home_url' )->justReturn( 'https://example.com/' );
 		Functions\when( 'wp_salt' )->justReturn( str_repeat( 's', 32 ) );
 		Functions\when( 'plugin_basename' )->justReturn( 'xalantis/xalantis.php' );
+		Functions\when( 'load_plugin_textdomain' )->justReturn( true );
 		Functions\when( 'plugins_url' )->justReturn( 'https://example.com/wp-content/plugins/xalantis/assets/images/xalantis-logo.svg' );
 		Functions\expect( 'add_shortcode' )->twice();
 

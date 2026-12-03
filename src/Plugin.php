@@ -13,9 +13,12 @@ use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Frontend\NewsletterForm;
 use Xalantis\WordPress\Frontend\SupportWidgetShortcode;
 use Xalantis\WordPress\Http\ApiClient;
+use Xalantis\WordPress\Logging\SyncLogger;
+use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Security\SecretBox;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\CredentialStore;
+use Xalantis\WordPress\Settings\SiteSettings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -46,11 +49,32 @@ final class Plugin {
 	private ?CredentialStore $credential_store = null;
 
 	/**
+	 * Lazily built non-secret settings store.
+	 *
+	 * @var SiteSettings|null
+	 */
+	private ?SiteSettings $site_settings = null;
+
+	/**
 	 * Lazily built connection probe.
 	 *
 	 * @var ConnectionProbe|null
 	 */
 	private ?ConnectionProbe $connection_probe = null;
+
+	/**
+	 * Lazily built diagnostic logger.
+	 *
+	 * @var SyncLogger|null
+	 */
+	private ?SyncLogger $sync_logger = null;
+
+	/**
+	 * Lazily built retry queue.
+	 *
+	 * @var RetryQueue|null
+	 */
+	private ?RetryQueue $retry_queue = null;
 
 	/**
 	 * Builds the plugin.
@@ -87,17 +111,30 @@ final class Plugin {
 	}
 
 	/**
-	 * Source of truth for the API key.
+	 * Source of truth for secrets (API key, Live Chat HMAC, inbound webhook secret).
 	 */
 	public function credential_store(): CredentialStore {
 		if ( null === $this->credential_store ) {
 			$this->credential_store = new CredentialStore(
 				SecretBox::from_wordpress_salts(),
-				defined( 'XALANTIS_API_KEY' ) ? constant( 'XALANTIS_API_KEY' ) : null
+				defined( 'XALANTIS_API_KEY' ) ? constant( 'XALANTIS_API_KEY' ) : null,
+				defined( 'XALANTIS_LIVECHAT_HMAC_SECRET' ) ? constant( 'XALANTIS_LIVECHAT_HMAC_SECRET' ) : null,
+				defined( 'XALANTIS_WEBHOOK_SECRET' ) ? constant( 'XALANTIS_WEBHOOK_SECRET' ) : null
 			);
 		}
 
 		return $this->credential_store;
+	}
+
+	/**
+	 * Non-secret plugin settings store.
+	 */
+	public function site_settings(): SiteSettings {
+		if ( null === $this->site_settings ) {
+			$this->site_settings = new SiteSettings();
+		}
+
+		return $this->site_settings;
 	}
 
 	/**
@@ -109,6 +146,31 @@ final class Plugin {
 		}
 
 		return $this->connection_probe;
+	}
+
+	/**
+	 * Diagnostic sync logger.
+	 */
+	public function sync_logger(): SyncLogger {
+		if ( null === $this->sync_logger ) {
+			$this->sync_logger = new SyncLogger();
+		}
+
+		return $this->sync_logger;
+	}
+
+	/**
+	 * Asynchronous retry queue for transient API write failures.
+	 */
+	public function retry_queue(): RetryQueue {
+		if ( null === $this->retry_queue ) {
+			$this->retry_queue = new RetryQueue(
+				Closure::fromCallable( array( $this, 'api_client' ) ),
+				$this->sync_logger()
+			);
+		}
+
+		return $this->retry_queue;
 	}
 
 	/**
@@ -141,10 +203,17 @@ final class Plugin {
 	 * Hooked on plugins_loaded by boot(); not meant to be called directly.
 	 */
 	public function register_hooks(): void {
+		if ( function_exists( 'load_plugin_textdomain' ) ) {
+			load_plugin_textdomain( 'xalantis', false, dirname( plugin_basename( $this->plugin_file ) ) . '/languages' );
+		}
+
 		$api_client_provider = Closure::fromCallable( array( $this, 'api_client' ) );
 
-		( new SupportWidgetShortcode( $this->connection_probe() ) )->register();
-		( new NewsletterForm( $api_client_provider ) )->register();
+		$this->connection_probe()->register_refresh( $api_client_provider );
+		$this->retry_queue()->register();
+
+		( new SupportWidgetShortcode( $this->connection_probe(), $this->site_settings(), $this->api_base_url() ) )->register();
+		( new NewsletterForm( $api_client_provider, $this->connection_probe(), $this->retry_queue() ) )->register();
 
 		if ( is_admin() ) {
 			( new SettingsPage(

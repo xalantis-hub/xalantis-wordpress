@@ -196,10 +196,42 @@ final class SettingsPage {
 			return;
 		}
 
+		if ( null === $this->connection_probe ) {
+			$this->credential_store->save_api_key( $submitted_api_key );
+			$this->redirect_with_notice( self::NOTICE_KEY_SAVED );
+			return;
+		}
+
+		$previous_key     = $this->credential_store->api_key();
+		$previous_report  = $this->connection_probe->stored_report();
+		$candidate_client = new ApiClient(
+			$this->api_base_url,
+			$submitted_api_key,
+			sprintf( 'xalantis-wordpress/%s; %s', XALANTIS_PLUGIN_VERSION, home_url( '/' ) )
+		);
+
+		$result = $this->connection_probe->probe( $candidate_client );
+
+		if ( 401 === $result->status_code() || 403 === $result->status_code() ) {
+			if ( null !== $previous_key && null !== $previous_report ) {
+				update_option( ConnectionProbe::OPTION_NAME, $previous_report->to_array(), false );
+			}
+			$this->redirect_with_notice( self::NOTICE_CONNECTION_REJECTED );
+			return;
+		}
+
 		$this->credential_store->save_api_key( $submitted_api_key );
 
-		$probe_notice = $this->probe_current_connection( self::NOTICE_KEY_SAVED );
-		$this->redirect_with_notice( $probe_notice );
+		if ( $result->is_successful() ) {
+			$this->redirect_with_notice( self::NOTICE_KEY_SAVED );
+			return;
+		}
+
+		if ( $previous_key !== $submitted_api_key ) {
+			$this->connection_probe->clear();
+		}
+
+		$this->redirect_with_notice( self::NOTICE_CONNECTION_UNREACHABLE );
 	}
 
 	/**
@@ -295,6 +327,18 @@ final class SettingsPage {
 				<td><?php echo esc_html( $report->api_key_name() ); ?></td>
 			</tr>
 			<tr>
+				<th scope="row"><?php esc_html_e( 'Key expiration', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( null === $report->api_key_expires_at() ) {
+						esc_html_e( 'Does not expire', 'xalantis' );
+					} else {
+						echo esc_html( $report->api_key_expires_at() );
+					}
+					?>
+				</td>
+			</tr>
+			<tr>
 				<th scope="row"><?php esc_html_e( 'Granted scopes', 'xalantis' ); ?></th>
 				<td>
 					<?php
@@ -321,6 +365,22 @@ final class SettingsPage {
 			<tr>
 				<th scope="row"><?php esc_html_e( 'Support widget', 'xalantis' ); ?></th>
 				<td><?php $this->render_support_widget_status( $report ); ?></td>
+			</tr>
+			<tr>
+				<th scope="row"><?php esc_html_e( 'Newsletter sign-up', 'xalantis' ); ?></th>
+				<td>
+					<?php
+					if ( $report->is_newsletter_ready() ) {
+						printf(
+							/* translators: %s: shortcode [xalantis_newsletter]. */
+							esc_html__( 'Ready to collect double opt-in subscriptions with %s.', 'xalantis' ),
+							'<code>[xalantis_newsletter]</code>'
+						);
+					} else {
+						esc_html_e( 'Requires an active CRM module and the crm:collect scope on this API key.', 'xalantis' );
+					}
+					?>
+				</td>
 			</tr>
 		</table>
 		<?php

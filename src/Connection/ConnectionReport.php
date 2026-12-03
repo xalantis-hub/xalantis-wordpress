@@ -12,7 +12,7 @@ use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Immutable report of the organisation, API key, active modules and support widget readiness.
+ * Immutable report of the organisation, API key, active modules and feature readiness.
  */
 final class ConnectionReport {
 
@@ -343,12 +343,111 @@ final class ConnectionReport {
 	}
 
 	/**
-	 * Whether the API key grants a given scope.
+	 * Whether the API key grants a given scope (including module wildcards such as crm:* or *).
 	 *
 	 * @param string $scope Scope identifier, for example "crm:collect".
 	 */
 	public function has_scope( string $scope ): bool {
-		return in_array( $scope, $this->api_key_scopes, true ) || in_array( '*', $this->api_key_scopes, true );
+		if ( in_array( $scope, $this->api_key_scopes, true ) || in_array( '*', $this->api_key_scopes, true ) ) {
+			return true;
+		}
+
+		$colon_pos = strpos( $scope, ':' );
+		if ( false !== $colon_pos ) {
+			$wildcard = substr( $scope, 0, $colon_pos ) . ':*';
+			if ( in_array( $wildcard, $this->api_key_scopes, true ) ) {
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether a canonical module is active on the connected organisation.
+	 *
+	 * @param string $module_slug Canonical module slug (for example "crm", "service-desk", "forms").
+	 */
+	public function has_module( string $module_slug ): bool {
+		return in_array( $module_slug, $this->active_modules, true );
+	}
+
+	/**
+	 * Whether double opt-in newsletter collection is ready (crm module + crm:collect scope).
+	 */
+	public function is_newsletter_ready(): bool {
+		return $this->has_module( 'crm' ) && $this->has_scope( 'crm:collect' );
+	}
+
+	/**
+	 * Whether CRM contact/client/deal writes are ready (crm module + crm:write scope).
+	 */
+	public function is_crm_write_ready(): bool {
+		return $this->has_module( 'crm' ) && $this->has_scope( 'crm:write' );
+	}
+
+	/**
+	 * Whether Service Desk ticket creation is ready (service-desk module + tickets:write scope).
+	 */
+	public function is_tickets_write_ready(): bool {
+		return $this->has_module( 'service-desk' ) && $this->has_scope( 'tickets:write' );
+	}
+
+	/**
+	 * Whether Knowledge Base read/search is ready (service-desk module + knowledge:read scope).
+	 */
+	public function is_knowledge_read_ready(): bool {
+		return $this->has_module( 'service-desk' ) && $this->has_scope( 'knowledge:read' );
+	}
+
+	/**
+	 * Whether Xalantis Forms listing is ready (forms module + forms:read scope).
+	 */
+	public function is_forms_read_ready(): bool {
+		return $this->has_module( 'forms' ) && $this->has_scope( 'forms:read' );
+	}
+
+	/**
+	 * Whether the API key expiration date has passed.
+	 *
+	 * @param int|null $now_timestamp Optional reference Unix timestamp.
+	 */
+	public function is_expired( ?int $now_timestamp = null ): bool {
+		if ( null === $this->api_key_expires_at ) {
+			return false;
+		}
+
+		$expires_ts = strtotime( $this->api_key_expires_at );
+
+		if ( false === $expires_ts ) {
+			return false;
+		}
+
+		$now = null !== $now_timestamp ? $now_timestamp : time();
+
+		return $expires_ts <= $now;
+	}
+
+	/**
+	 * Whether the API key expires within the given number of days.
+	 *
+	 * @param int      $days          Horizon in days.
+	 * @param int|null $now_timestamp Optional reference Unix timestamp.
+	 */
+	public function expires_within_days( int $days, ?int $now_timestamp = null ): bool {
+		if ( null === $this->api_key_expires_at ) {
+			return false;
+		}
+
+		$expires_ts = strtotime( $this->api_key_expires_at );
+
+		if ( false === $expires_ts ) {
+			return false;
+		}
+
+		$now = null !== $now_timestamp ? $now_timestamp : time();
+
+		return $expires_ts > $now && ( $expires_ts - $now ) <= ( max( 1, $days ) * 86400 );
 	}
 
 	/**
