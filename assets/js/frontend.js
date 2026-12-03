@@ -131,6 +131,31 @@
 		} );
 	}
 
+	function setLiveChatTriggersHidden( hidden ) {
+		var triggers = document.querySelectorAll( '[data-xalantis-open-chat]' );
+		triggers.forEach( function ( trigger ) {
+			var wrap = trigger.parentElement && trigger.parentElement.classList.contains( 'xalantis-block-wrap' ) && trigger.parentElement.children.length === 1
+				? trigger.parentElement
+				: trigger;
+			wrap.hidden = hidden;
+		} );
+	}
+
+	function syncLiveChatTriggers() {
+		window.addEventListener( 'xalantis:livechat:unavailable', function () {
+			setLiveChatTriggersHidden( true );
+		} );
+		window.addEventListener( 'xalantis:livechat:ready', function () {
+			setLiveChatTriggersHidden( false );
+		} );
+		if ( window.$xalantisChat && typeof window.$xalantisChat.getState === 'function' ) {
+			var chatState = window.$xalantisChat.getState();
+			if ( chatState && chatState.unavailableUntil > Date.now() ) {
+				setLiveChatTriggersHidden( true );
+			}
+		}
+	}
+
 	function bindInteractiveTriggers() {
 		document.addEventListener( 'click', function ( event ) {
 			var chatTrigger = event.target.closest ? event.target.closest( '[data-xalantis-open-chat]' ) : null;
@@ -233,6 +258,7 @@
 	function init() {
 		captureMarketingAttribution();
 		bindAjaxForms();
+		syncLiveChatTriggers();
 		bindInteractiveTriggers();
 		bindKnowledgeSearch();
 	}
