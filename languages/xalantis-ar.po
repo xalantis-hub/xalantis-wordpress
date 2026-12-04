@@ -1,0 +1,1110 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: Xalantis 0.2.0\n"
+"Report-Msgid-Bugs-To: https://xalantis.com\n"
+"POT-Creation-Date: 2026-12-04 12:00+0000\n"
+"PO-Revision-Date: 2026-12-04 12:00+0000\n"
+"Language: ar\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 && n%100<=99 ? 4 : 5);\n"
+"X-Domain: xalantis\n"
+
+msgid "%d submissions are waiting to be retried in the background."
+msgstr "%d من الإرسالات بانتظار إعادة المحاولة في الخلفية."
+
+msgid "API instance"
+msgstr "مثيل API"
+
+msgid "API key"
+msgstr "مفتاح API"
+
+msgid "API key status"
+msgstr "حالة مفتاح API"
+
+msgid "About"
+msgstr "حول"
+
+msgid "About & Contact"
+msgstr "حول وتواصل"
+
+msgid "Accounting documents"
+msgstr "المستندات المحاسبية"
+
+msgid "Active Xalantis modules"
+msgstr "وحدات Xalantis النشطة"
+
+msgid "Active modules"
+msgstr "الوحدات النشطة"
+
+msgid "All systems operational"
+msgstr "جميع الأنظمة تعمل بكفاءة"
+
+msgid "Allow customers to open a contextual Service Desk ticket from My Account > Orders"
+msgstr "السماح للعملاء بفتح تذكرة Service Desk مرتبطة بالطلب من حسابي > الطلبات"
+
+msgid "Apply"
+msgstr "التقديم"
+
+msgid "Ask for first and last name"
+msgstr "طلب الاسم الأول واسم العائلة"
+
+msgid "Attempts"
+msgstr "المحاولات"
+
+msgid "Authenticated visitors (HMAC)"
+msgstr "الزوار الموثّقون (HMAC)"
+
+msgid "Authentication required."
+msgstr "المصادقة مطلوبة."
+
+msgid "Automatic (WordPress language)"
+msgstr "تلقائي (لغة WordPress)"
+
+msgid "Automatic (use WooCommerce tax rates without FNE code)"
+msgstr "تلقائي (استخدام معدلات ضرائب WooCommerce بدون رمز FNE)"
+
+msgid "Automatically identify logged-in WordPress & WooCommerce users"
+msgstr "التعرّف تلقائياً على مستخدمي WordPress وWooCommerce المسجّلين للدخول"
+
+msgid "Automatically issue compliant invoices, record card / Mobile Money / SEPA / cash payments and generate credit notes on partial or full WooCommerce refunds with zero centime drift."
+msgstr "أصدر فواتير متوافقة تلقائياً، وسجّل المدفوعات (البطاقات البنكية، المحافظ الإلكترونية Mobile Money، تحويلات SEPA، الدفع النقدي)، وأنشئ إشعارات دائنة عند الاسترداد الجزئي أو الكلي في WooCommerce بدقة تامة دون أي فروق حسابية."
+
+msgid "Automatically issue invoices, record payments and generate credit notes on WooCommerce refunds"
+msgstr "إصدار الفواتير وتسجيل المدفوعات وإنشاء الإشعارات الدائنة تلقائياً عند عمليات الاسترداد في WooCommerce"
+
+msgid "Bank card (Stripe, PayPal, Paystack…)"
+msgstr "بطاقة بنكية (Stripe، PayPal، Paystack…)"
+
+msgid "Bank transfer (SEPA / Wire)"
+msgstr "تحويل بنكي (SEPA / حوالة مصرفية)"
+
+msgid "Blocks & Shortcodes"
+msgstr "المكوّنات والرموز القصيرة"
+
+msgid "Book an appointment"
+msgstr "حجز موعد"
+
+msgid "Booking Offer UUID (optional)"
+msgstr "معرّف UUID لعرض الحجز (اختياري)"
+
+msgid "Bookings, Careers & Events"
+msgstr "الحجوزات والوظائف والفعاليات"
+
+msgid "Browse guides, tutorials and answers to common questions across every Xalantis workspace module."
+msgstr "تصفّح الأدلة الإرشادية والدروس التعليمية والإجابات عن الأسئلة الشائعة لكل وحدة في مساحة عمل Xalantis."
+
+msgid "Button label"
+msgstr "نص الزر"
+
+msgid "Button label (modal mode)"
+msgstr "نص الزر (وضع النافذة المنبثقة)"
+
+msgid "CRM Contact + Service Desk Ticket"
+msgstr "جهة اتصال CRM + تذكرة Service Desk"
+
+msgid "CRM Contact + Ticket"
+msgstr "جهة اتصال CRM + تذكرة"
+
+msgid "CRM Contact / Lead"
+msgstr "جهة اتصال / عميل محتمل في CRM"
+
+msgid "CRM Meeting Link Slug (optional)"
+msgstr "الاسم اللطيف لرابط اجتماع CRM (اختياري)"
+
+msgid "CRM Pipeline & Stage UUIDs (optional)"
+msgstr "معرّفا UUID لمسار المبيعات والمرحلة في CRM (اختياري)"
+
+msgid "CRM Pipeline UUID (optional)"
+msgstr "معرّف UUID لمسار المبيعات في CRM (اختياري)"
+
+msgid "CRM Stage UUID (optional)"
+msgstr "معرّف UUID للمرحلة في CRM (اختياري)"
+
+msgid "CRM, Forms & UTM Attribution"
+msgstr "CRM والنماذج وإسناد UTM"
+
+msgid "Cached Xalantis content has been purged."
+msgstr "تم مسح محتوى Xalantis المخزّن مؤقتاً."
+
+msgid "Calendar Booking / CRM Meeting"
+msgstr "حجز موعد / اجتماع CRM"
+
+msgid "Capture contacts, companies, deals and double opt-in newsletter sign-ups from native blocks or Contact Form 7, WPForms, Elementor, Gravity Forms and Fluent Forms."
+msgstr "اجمع جهات الاتصال والشركات والصفقات واشتراكات النشرة البريدية ذات التأكيد المزدوج من المكوّنات الأصلية أو عبر Contact Form 7 وWPForms وElementor وGravity Forms وFluent Forms."
+
+msgid "Capture utm_source, utm_medium, utm_campaign, gclid and fbclid in a cache-safe first-party cookie"
+msgstr "حفظ معرّفات utm_source وutm_medium وutm_campaign وgclid وfbclid في ملف تعريف ارتباط (Cookie) محلي متوافق مع التخزين المؤقت"
+
+msgid "Cash / Cash on delivery"
+msgstr "نقداً / الدفع عند الاستلام"
+
+msgid "Category slug or UUID (optional)"
+msgstr "الاسم اللطيف للتصنيف أو UUID (اختياري)"
+
+msgid "Chat with us"
+msgstr "تحدّث معنا"
+
+msgid "Checkout Newsletter Topic UUID"
+msgstr "معرّف UUID لموضوع النشرة البريدية عند إتمام الطلب"
+
+msgid "Checkout newsletter opt-in"
+msgstr "الاشتراك في النشرة البريدية عند إتمام الطلب"
+
+msgid "Cheque"
+msgstr "شيك"
+
+msgid "Clear log"
+msgstr "مسح السجل"
+
+msgid "Close"
+msgstr "إغلاق"
+
+msgid "Collects GDPR double opt-in newsletter sign-ups into Xalantis CRM."
+msgstr "يجمع اشتراكات النشرة البريدية ذات التأكيد المزدوج المتوافقة مع GDPR في نظام CRM من Xalantis."
+
+msgid "Communication Topic UUID (optional)"
+msgstr "معرّف UUID لموضوع التواصل (اختياري)"
+
+msgid "Company (optional)"
+msgstr "الشركة (اختياري)"
+
+msgid "Compare plans"
+msgstr "مقارنة الباقات"
+
+msgid "Compare the free Startup plan with Pro and Enterprise tiers, or apply to the Xalantis Startups & Incubators program."
+msgstr "قارن باقة Startup المجانية مع باقتَي Pro وEnterprise، أو قدّم طلباً للانضمام إلى برنامج Xalantis للشركات الناشئة وحاضنات الأعمال."
+
+msgid "Configure your Public Hub slug and optional event slug."
+msgstr "اضبط الاسم اللطيف لـ Public Hub والاسم اللطيف الاختياري للفعالية."
+
+msgid "Configure your Public Hub slug or meeting link to display booking slots."
+msgstr "اضبط الاسم اللطيف لـ Public Hub أو رابط الاجتماع لعرض مواعيد الحجز المتاحة."
+
+msgid "Connect Xalantis and authorise this site origin on your Public Hub Support surface (or set a Public Hub slug)."
+msgstr "اربط Xalantis وصرّح بمصدر هذا الموقع في واجهة دعم Public Hub (أو عيّن الاسم اللطيف لـ Public Hub)."
+
+msgid "Connect Xalantis with an API key granting the crm:collect scope."
+msgstr "اربط Xalantis باستخدام مفتاح API يمنح صلاحية crm:collect."
+
+msgid "Connect Xalantis with crm:write or tickets:write scope, or embed a Public Hub Lead Form."
+msgstr "اربط Xalantis بصلاحية crm:write أو tickets:write، أو ضمّن نموذج العملاء المحتملين من Public Hub."
+
+msgid "Connect Xalantis with knowledge:read scope to render published articles."
+msgstr "اربط Xalantis بصلاحية knowledge:read لعرض المقالات المنشورة."
+
+msgid "Connect an API key (Pro/Enterprise) or enter your Live Chat token / Public Hub slug (Startup)."
+msgstr "اربط مفتاح API (لباقتَي Pro/Enterprise) أو أدخل رمز الدردشة المباشرة / الاسم اللطيف لـ Public Hub (لباقة Startup)."
+
+msgid "Connect your WordPress & WooCommerce site to Xalantis: Live Chat, support widget, CRM forms, Finance invoicing, bookings, jobs & FAQ."
+msgstr "اربط موقع WordPress ومتجر WooCommerce بمنصة Xalantis: الدردشة المباشرة، ودجت الدعم، نماذج CRM، فوترة Xalantis Finance، الحجوزات، الوظائف والأسئلة الشائعة."
+
+msgid "Connected form plugins"
+msgstr "إضافات النماذج المتصلة"
+
+msgid "Connection"
+msgstr "الاتصال"
+
+msgid "Contact & CRM leads"
+msgstr "التواصل والعملاء المحتملون في CRM"
+
+msgid "Contact & Support"
+msgstr "التواصل والدعم"
+
+msgid "Contact & Ticket Form"
+msgstr "نموذج التواصل والتذاكر"
+
+msgid "Contact Sales & Customer Support"
+msgstr "التواصل مع المبيعات ودعم العملاء"
+
+msgid "Contact Xalantis"
+msgstr "التواصل مع Xalantis"
+
+msgid "Contact our team"
+msgstr "تواصل مع فريقنا"
+
+msgid "Contact us"
+msgstr "تواصل معنا"
+
+msgid "Contact us / Request a demo"
+msgstr "تواصل معنا / اطلب عرضاً توضيحياً"
+
+msgid "Cookie consent (GDPR)"
+msgstr "موافقة ملفات تعريف الارتباط (GDPR)"
+
+msgid "Create CRM Deals on paid orders (specify Pipeline & Stage UUIDs below)"
+msgstr "إنشاء صفقات CRM للطلبات المدفوعة (حدّد معرّفَي UUID لمسار المبيعات والمرحلة أدناه)"
+
+msgid "Credit notes"
+msgstr "الإشعارات الدائنة"
+
+msgid "Credited"
+msgstr "صادر لها إشعار دائن"
+
+msgid "Custom GDPR consent text (optional)"
+msgstr "نص موافقة GDPR المخصص (اختياري)"
+
+msgid "Customer & Order sync (CRM)"
+msgstr "مزامنة العملاء والطلبات (CRM)"
+
+msgid "Date (UTC)"
+msgstr "التاريخ (UTC)"
+
+msgid "Degraded performance"
+msgstr "أداء منخفض"
+
+msgid "Delivers contact leads to Xalantis CRM or support requests to Service Desk."
+msgstr "يُرسل طلبات التواصل كعملاء محتملين إلى CRM في Xalantis أو طلبات الدعم إلى Service Desk."
+
+msgid "Describe your issue regarding order #%s"
+msgstr "اشرح مشكلتك بخصوص الطلب #%s"
+
+msgid "Destination"
+msgstr "الوجهة"
+
+msgid "Developed by Wazmine, Xalantis unifies your CRM, Invoicing & Treasury (Finance), Omnichannel Service Desk, Esli AI Copilot, Forms, Bookings, HR & Recruitment, Projects and Automations in one sovereign workspace — seamlessly connected to your WordPress site and WooCommerce store."
+msgstr "طُوّرت منصة Xalantis بواسطة Wazmine لتوحّد إدارة علاقات العملاء (CRM)، والفوترة والخزينة (Finance)، ومركز خدمة العملاء متعدد القنوات (Service Desk)، والمساعد الذكي Esli، والنماذج، والحجوزات، والموارد البشرية والتوظيف، والمشاريع، والأتمتة في مساحة عمل واحدة متكاملة — متصلة بسلاسة بموقع WordPress ومتجر WooCommerce الخاص بك."
+
+msgid "Discount applied: -%1$s %2$s"
+msgstr "تم تطبيق الخصم: -%1$s %2$s"
+
+msgid "Discover Xalantis (xalantis.com)"
+msgstr "اكتشف Xalantis (xalantis.com)"
+
+msgid "Display a double opt-in newsletter checkbox on checkout"
+msgstr "عرض خانة اختيار الاشتراك في النشرة البريدية (تأكيد مزدوج) في صفحة إتمام الطلب"
+
+msgid "Display mode"
+msgstr "وضع العرض"
+
+msgid "Display the floating Live Chat launcher on public pages"
+msgstr "عرض زر الدردشة المباشرة العائم في الصفحات العامة"
+
+msgid "Displays live job offers from your Xalantis Careers feed with Schema.org JobPosting SEO."
+msgstr "يعرض الوظائف الشاغرة مباشرة من خلاصة وظائف Xalantis مع تحسين محركات البحث عبر بيانات Schema.org JobPosting."
+
+msgid "Documentation"
+msgstr "التوثيق"
+
+msgid "Does not expire"
+msgstr "لا تنتهي صلاحيته"
+
+msgid "Effective Public Hub slug"
+msgstr "الاسم اللطيف الفعلي لـ Public Hub"
+
+msgid "Email address"
+msgstr "البريد الإلكتروني"
+
+msgid "Embed your Service Desk chat launcher across WordPress, automatically authenticate logged-in members and WooCommerce buyers via HMAC, and answer visitors 24/7 with Esli AI."
+msgstr "ضمّن زر دردشة Service Desk عبر موقع WordPress، ووثّق هوية الأعضاء المسجّلين ومشتري WooCommerce تلقائياً عبر توقيع HMAC، وأجب عن استفسارات الزوار على مدار الساعة 24/7 بفضل الذكاء الاصطناعي Esli."
+
+msgid "Embeds Xalantis appointment scheduling or CRM commercial meeting links."
+msgstr "يُضمّن جدولة المواعيد في Xalantis أو روابط الاجتماعات التجارية في CRM."
+
+msgid "Embeds a published Xalantis Form (/f/{slug}/embed)."
+msgstr "يُضمّن نموذج Xalantis منشوراً (/f/{slug}/embed)."
+
+msgid "Embeds your Xalantis B2B event registration surface."
+msgstr "يُضمّن واجهة التسجيل في فعاليات الأعمال (B2B) الخاصة بك في Xalantis."
+
+msgid "Embeds your Xalantis Service Desk support portal iframe."
+msgstr "يُضمّن إطار iframe لبوابة دعم Service Desk في Xalantis."
+
+msgid "Embeds your real-time Xalantis Service Desk & Esli AI chat launcher across your WordPress site. Works on all plans, including Startup."
+msgstr "يُضمّن زر الدردشة المباشرة الفورية لـ Xalantis Service Desk والذكاء الاصطناعي Esli عبر موقع WordPress الخاص بك. يعمل على جميع الباقات، بما في ذلك Startup."
+
+msgid "Enable Live Chat"
+msgstr "تفعيل الدردشة المباشرة"
+
+msgid "Enable the Finance module and grant finance:invoices:write + finance:payments:write on your API key in Xalantis."
+msgstr "فعّل وحدة Finance وامنح الصلاحيتين finance:invoices:write + finance:payments:write لمفتاح API الخاص بك في Xalantis."
+
+msgid "Enabled in Xalantis, but the origin %s is not in the allowed domains of your Public Hub Support surface yet."
+msgstr "مفعّل في Xalantis، لكن المصدر %s غير مدرج بعد ضمن النطاقات المسموح بها في واجهة دعم Public Hub."
+
+msgid "Endpoint"
+msgstr "نقطة النهاية"
+
+msgid "Endpoint URL to register in Xalantis > Settings > Developers > Webhooks:"
+msgstr "عنوان URL لنقطة النهاية المطلوب تسجيله في Xalantis > الإعدادات > المطورون > Webhooks:"
+
+msgid "Enter the slug of a published Xalantis Form in the block settings."
+msgstr "أدخل الاسم اللطيف لنموذج Xalantis منشور في إعدادات المكوّن."
+
+msgid "Event slug (optional)"
+msgstr "الاسم اللطيف للفعالية (اختياري)"
+
+msgid "Events"
+msgstr "الفعاليات"
+
+msgid "Excluded URL paths"
+msgstr "مسارات عناوين URL المستثناة"
+
+msgid "Expired"
+msgstr "منتهي الصلاحية"
+
+msgid "Expires soon"
+msgstr "تنتهي صلاحيته قريباً"
+
+msgid "Explore all Xalantis modules (CRM, Finance, Service Desk, HR, Projects, Contracts, Automations) and create your organisation."
+msgstr "استكشف جميع وحدات Xalantis (CRM، Finance، Service Desk، الموارد البشرية، المشاريع، العقود، الأتمتة) وأنشئ مؤسستك."
+
+msgid "Fallback Finance payment method"
+msgstr "طريقة الدفع الاحتياطية في Finance"
+
+msgid "Feature"
+msgstr "الميزة"
+
+msgid "Fee"
+msgstr "رسوم"
+
+msgid "Filter by department (optional)"
+msgstr "تصفية حسب القسم (اختياري)"
+
+msgid "Finance module and scopes (finance:invoices:write, finance:payments:write) are active."
+msgstr "وحدة Finance والصلاحيتان (finance:invoices:write، finance:payments:write) نشطة."
+
+msgid "First name"
+msgstr "الاسم الأول"
+
+msgid "Form"
+msgstr "النموذج"
+
+msgid "Form Builders & Marketing Attribution"
+msgstr "منشئات النماذج والإسناد التسويقي"
+
+msgid "Form slug"
+msgstr "الاسم اللطيف للنموذج"
+
+msgid "Forms & CRM"
+msgstr "النماذج وCRM"
+
+msgid "Found in Xalantis > Service Desk > Live Chat Widgets. Appearance (bubble or pill, colours, position, welcome message and business hours) is configured directly in Xalantis."
+msgstr "متاح في Xalantis > Service Desk > ودجات الدردشة المباشرة. يتم ضبط المظهر بالكامل (فقاعة دائرية أو زر ممتد، الألوان، الموضع، رسالة الترحيب وساعات العمل) مباشرة داخل Xalantis."
+
+msgid "Full name"
+msgstr "الاسم الكامل"
+
+msgid "Generate a new API key in Xalantis Settings > Developers and update it here."
+msgstr "أنشئ مفتاح API جديداً من إعدادات Xalantis > المطورون ثم حدّثه هنا."
+
+msgid "Granted scopes"
+msgstr "الصلاحيات الممنوحة"
+
+msgid "Gutenberg Blocks & Shortcodes"
+msgstr "مكوّنات Gutenberg والرموز القصيرة"
+
+msgid "HTTP"
+msgstr "HTTP"
+
+msgid "Height (px)"
+msgstr "الارتفاع (px)"
+
+msgid "Help Center"
+msgstr "مركز المساعدة"
+
+msgid "Help Center & Knowledge Base"
+msgstr "مركز المساعدة وقاعدة المعرفة"
+
+msgid "I agree to receive newsletter emails and understand that I can unsubscribe at any time."
+msgstr "أوافق على تلقي رسائل النشرة البريدية وأدرك أنه يمكنني إلغاء الاشتراك في أي وقت."
+
+msgid "I also want to receive the newsletter (confirmation email sent)."
+msgstr "أرغب أيضاً في الاشتراك في النشرة البريدية (سيتم إرسال رسالة تأكيد بالبريد الإلكتروني)."
+
+msgid "If our Xalantis workspace is temporarily unreachable, your submission may be encrypted or held briefly in a local retry queue on this website until delivery succeeds."
+msgstr "إذا تعذّر الوصول مؤقتاً إلى مساحة عمل Xalantis الخاصة بنا، فقد يتم تشفير إرسالك أو الاحتفاظ به لفترة وجيزة في قائمة انتظار محلية لإعادة المحاولة على هذا الموقع حتى يكتمل الإرسال بنجاح."
+
+msgid "If this address can be subscribed, a confirmation email is on its way."
+msgstr "إذا كان بالإمكان تسجيل هذا العنوان، فقد تم إرسال رسالة تأكيد إلى بريدك الإلكتروني."
+
+msgid "Iframe title"
+msgstr "عنوان إطار iframe"
+
+msgid "In Xalantis, open Settings, Developers, API keys, then create a key that only has the permissions this site needs. For stronger security, define the XALANTIS_API_KEY constant in wp-config.php instead."
+msgstr "في Xalantis، افتح الإعدادات > المطورون > مفاتيح API، ثم أنشئ مفتاحاً يقتصر على الصلاحيات التي يحتاجها هذا الموقع فقط. ولحماية أقوى، عرّف الثابت XALANTIS_API_KEY في ملف wp-config.php بدلاً من ذلك."
+
+msgid "Inbound Webhooks (Real-Time Cache Invalidation)"
+msgstr "Webhooks الواردة (إبطال التخزين المؤقت لحظياً)"
+
+msgid "Include optional newsletter checkbox"
+msgstr "تضمين خانة اختيارية للاشتراك في النشرة البريدية"
+
+msgid "Inline calendar"
+msgstr "تقويم مدمج"
+
+msgid "Inspect API v1 scopes, idempotency guarantees, HMAC webhook signatures and SDK resources."
+msgstr "اطّلع على صلاحيات API v1، وضمانات عدم تكرار العمليات (Idempotency)، وتوقيعات HMAC لـ Webhooks، وموارد SDK."
+
+msgid "Invoice reference"
+msgstr "مرجع الفاتورة"
+
+msgid "Issued"
+msgstr "صادرة"
+
+msgid "Job Openings (Schema.org)"
+msgstr "الوظائف الشاغرة (Schema.org)"
+
+msgid "Key expiration"
+msgstr "انتهاء صلاحية المفتاح"
+
+msgid "Key name"
+msgstr "اسم المفتاح"
+
+msgid "Knowledge Base & FAQ"
+msgstr "قاعدة المعرفة والأسئلة الشائعة"
+
+msgid "Language"
+msgstr "اللغة"
+
+msgid "Last name"
+msgstr "اسم العائلة"
+
+msgid "Learn more about this plugin →"
+msgstr "تعرّف على المزيد حول هذه الإضافة ←"
+
+msgid "Leave blank to use your organisation’s default treasury account in Xalantis Finance."
+msgstr "اتركه فارغاً لاستخدام حساب الخزينة الافتراضي لمؤسستك في Xalantis Finance."
+
+msgid "Let customers open order-linked SAV tickets from My Account > Orders and publish a searchable Knowledge Base enriched with Schema.org/FAQPage structured data."
+msgstr "اسمح للعملاء بفتح تذاكر خدمة ما بعد البيع المرتبطة بالطلبات من حسابي > الطلبات، وانشر قاعدة معرفة قابلة للبحث غنية بالبيانات المنظمة Schema.org/FAQPage."
+
+msgid "Live Chat"
+msgstr "الدردشة المباشرة"
+
+msgid "Live Chat CTA Button"
+msgstr "زر فتح الدردشة المباشرة"
+
+msgid "Live Chat HMAC secret"
+msgstr "المفتاح السري HMAC للدردشة المباشرة"
+
+msgid "Live Chat Launcher (window.$xalantisChat)"
+msgstr "مشغّل الدردشة المباشرة (window.$xalantisChat)"
+
+msgid "Live Chat active"
+msgstr "الدردشة المباشرة نشطة"
+
+msgid "Maximum articles"
+msgstr "الحد الأقصى للمقالات"
+
+msgid "Maximum offers shown"
+msgstr "الحد الأقصى للعروض المعروضة"
+
+msgid "Message"
+msgstr "الرسالة"
+
+msgid "Mobile Money (Wave, Orange, MTN, Moov…)"
+msgstr "المحافظ الإلكترونية Mobile Money (Wave، Orange، MTN، Moov…)"
+
+msgid "Modal CTA button"
+msgstr "زر فتح بنافذة منبثقة"
+
+msgid "My Account SAV tickets"
+msgstr "تذاكر خدمة ما بعد البيع في حسابي"
+
+msgid "Need a personalised walkthrough, migration assistance or technical help? Reach out directly to the Xalantis team."
+msgstr "هل تحتاج إلى جولة تعريفية مخصصة أو مساعدة في نقل البيانات أو دعم فني؟ تواصل مباشرة مع فريق Xalantis."
+
+msgid "Need help with this order?"
+msgstr "هل تحتاج إلى مساعدة بخصوص هذا الطلب؟"
+
+msgid "Newsletter (Double Opt-in)"
+msgstr "النشرة البريدية (التأكيد المزدوج)"
+
+msgid "Newsletter Topic UUID (optional)"
+msgstr "معرّف UUID لموضوع النشرة البريدية (اختياري)"
+
+msgid "Newsletter sign-up"
+msgstr "الاشتراك في النشرة البريدية"
+
+msgid "No"
+msgstr "لا"
+
+msgid "No API or webhook events recorded yet."
+msgstr "لم يتم تسجيل أي أحداث API أو Webhook بعد."
+
+msgid "No matching articles found."
+msgstr "لم يتم العثور على مقالات مطابقة."
+
+msgid "No open positions at the moment."
+msgstr "لا توجد وظائف شاغرة في الوقت الحالي."
+
+msgid "No published job offers found (or Public Hub Careers surface not enabled yet)."
+msgstr "لم يتم العثور على عروض وظائف منشورة (أو أن واجهة الوظائف في Public Hub غير مفعّلة بعد)."
+
+msgid "None"
+msgstr "لا شيء"
+
+msgid "Not enabled yet. In Xalantis, publish your Public Hub Support surface and add %s to its allowed HTTPS origins."
+msgstr "غير مفعّل بعد. في Xalantis، انشر واجهة دعم Public Hub وأضف %s إلى مصادر HTTPS المسموح بها."
+
+msgid "Official Links, Documentation & Contact"
+msgstr "الروابط الرسمية والتوثيق والتواصل"
+
+msgid "Official Xalantis Website"
+msgstr "الموقع الرسمي لـ Xalantis"
+
+msgid "Official Xalantis links"
+msgstr "روابط Xalantis الرسمية"
+
+msgid "Official website"
+msgstr "الموقع الرسمي"
+
+msgid "On the free Startup plan (without API keys), enter your Public Hub slug (from /o/{slug}) to enable the Support Widget, Status Badge, Job Openings, Calendar Bookings and Events."
+msgstr "في باقة Startup المجانية (بدون مفاتيح API)، أدخل الاسم اللطيف لـ Public Hub (من /o/{slug}) لتفعيل ودجت الدعم وشارة حالة الخدمة والوظائف الشاغرة وحجوزات التقويم والفعاليات."
+
+msgid "Open Xalantis settings"
+msgstr "فتح إعدادات Xalantis"
+
+msgid "Open a support ticket"
+msgstr "فتح تذكرة دعم"
+
+msgid "Order #%s"
+msgstr "الطلب #%s"
+
+msgid "Order Deal Pipeline & Stage UUIDs"
+msgstr "معرّفا UUID لمسار مبيعات الطلبات والمرحلة"
+
+msgid "Order adjustment"
+msgstr "تعديل الطلب"
+
+msgid "Organisation"
+msgstr "المؤسسة"
+
+msgid "Other"
+msgstr "أخرى"
+
+msgid "Output Schema.org FAQPage JSON-LD"
+msgstr "إخراج بيانات JSON-LD لـ Schema.org FAQPage"
+
+msgid "Output Schema.org JobPosting JSON-LD"
+msgstr "إخراج بيانات JSON-LD لـ Schema.org JobPosting"
+
+msgid "Overdue"
+msgstr "متأخرة السداد"
+
+msgid "Paid"
+msgstr "مدفوعة"
+
+msgid "Partially paid"
+msgstr "مدفوعة جزئياً"
+
+msgid "Pause live visitor presence signal until WP Consent API statistics consent is granted"
+msgstr "إيقاف إشارة تواجد الزوار المباشرة مؤقتاً حتى تُمنح موافقة الإحصاءات عبر WP Consent API"
+
+msgid "Payment of %1$s %2$s recorded in Xalantis Finance."
+msgstr "تم تسجيل دفعة بقيمة %1$s %2$s في Xalantis Finance."
+
+msgid "Pending approval"
+msgstr "بانتظار الاعتماد"
+
+msgid "Pending items in retry queue: %d"
+msgstr "العناصر المعلّقة في قائمة انتظار إعادة المحاولة: %d"
+
+msgid "Pending retry items"
+msgstr "العناصر المعلّقة لإعادة المحاولة"
+
+msgid "Phone (optional)"
+msgstr "رقم الهاتف (اختياري)"
+
+msgid "Plans & free Startup tier"
+msgstr "الباقات وباقة Startup المجانية"
+
+msgid "Plans, Pricing & Startup Program"
+msgstr "الباقات والأسعار وبرنامج الشركات الناشئة"
+
+msgid "Please enter a valid email address and accept the consent checkbox."
+msgstr "يرجى إدخال عنوان بريد إلكتروني صالح والموافقة على خانة الإقرار."
+
+msgid "Please fill in all required fields with a valid email address."
+msgstr "يرجى ملء جميع الحقول المطلوبة وإدخال عنوان بريد إلكتروني صالح."
+
+msgid "Plugin version"
+msgstr "إصدار الإضافة"
+
+msgid "Prospect Events"
+msgstr "فعاليات العملاء المحتملين"
+
+msgid "Public Hub Lead Form Embed"
+msgstr "تضمين نموذج العملاء المحتملين من Public Hub"
+
+msgid "Public Hub Lead Form Slug (for embed mode)"
+msgstr "الاسم اللطيف لنموذج العملاء المحتملين في Public Hub (لوضع التضمين)"
+
+msgid "Public Hub Slug (Startup Plan & Public Surfaces)"
+msgstr "الاسم اللطيف لـ Public Hub (باقة Startup والواجهات العامة)"
+
+msgid "Public Hub slug"
+msgstr "الاسم اللطيف لـ Public Hub"
+
+msgid "Public Hub slug override (optional)"
+msgstr "تجاوز الاسم اللطيف لـ Public Hub (اختياري)"
+
+msgid "Public embed available via %s; add forms:read to unlock API metadata."
+msgstr "التضمين العام متاح عبر %s؛ أضف صلاحية forms:read لإتاحة البيانات الوصفية عبر API."
+
+msgid "Publish your Calendar meeting links (inline or modal), job openings (Schema.org/JobPosting), dynamic Xalantis Forms and prospect events with 9 Gutenberg blocks."
+msgstr "انشر روابط اجتماعات التقويم (مدمجة أو في نافذة منبثقة)، والوظائف الشاغرة (Schema.org/JobPosting)، ونماذج Xalantis الديناميكية، وفعاليات العملاء المحتملين باستخدام 9 مكوّنات Gutenberg."
+
+msgid "Publish your Xalantis Service Desk Status surface to display the live badge."
+msgstr "انشر واجهة حالة الخدمة لـ Service Desk في Xalantis لعرض الشارة المباشرة."
+
+msgid "Purge cached transients"
+msgstr "مسح البيانات المؤقتة المخزّنة"
+
+msgid "Queued at"
+msgstr "تاريخ الإدراج في قائمة الانتظار"
+
+msgid "Queued submissions were processed."
+msgstr "تمت معالجة الإرسالات المدرجة في قائمة الانتظار."
+
+msgid "REST API & Developer Portal"
+msgstr "واجهة REST API وبوابة المطورين"
+
+msgid "Read full article"
+msgstr "قراءة المقال كاملاً"
+
+msgid "Read the WordPress guide"
+msgstr "قراءة دليل WordPress"
+
+msgid "Ready"
+msgstr "جاهز"
+
+msgid "Ready to collect double opt-in subscriptions with %s."
+msgstr "جاهز لجمع اشتراكات التأكيد المزدوج باستخدام %s."
+
+msgid "Ready to embed on this site with the %s shortcode."
+msgstr "جاهز للتضمين في هذا الموقع باستخدام الرمز القصير %s."
+
+msgid "Ready to render searchable FAQ & articles with %s."
+msgstr "جاهز لعرض الأسئلة الشائعة والمقالات القابلة للبحث باستخدام %s."
+
+msgid "Ready to sync WooCommerce invoices, payments and refund credit notes."
+msgstr "جاهز لمزامنة فواتير ومدفوعات وإشعارات الاسترداد الدائنة في WooCommerce."
+
+msgid "Ready with %s and WooCommerce SAV."
+msgstr "جاهز مع %s وخدمة ما بعد البيع في WooCommerce."
+
+msgid "Ready with %s or by pasting a /f/{slug} URL in Gutenberg."
+msgstr "جاهز مع %s أو بلصق رابط /f/{slug} في Gutenberg."
+
+msgid "Ready with %s, form bridges and WooCommerce sync."
+msgstr "جاهز مع %s وجسور النماذج ومزامنة WooCommerce."
+
+msgid "Real-Time Live Chat & Esli AI"
+msgstr "الدردشة المباشرة الفورية والذكاء الاصطناعي Esli"
+
+msgid "Recent Synchronisation Log"
+msgstr "سجل المزامنات الأخيرة"
+
+msgid "Remove saved HMAC secret"
+msgstr "إزالة المفتاح السري HMAC المحفوظ"
+
+msgid "Remove secret"
+msgstr "إزالة المفتاح السري"
+
+msgid "Remove the API key"
+msgstr "إزالة مفتاح API"
+
+msgid "Renders searchable FAQ articles from your Xalantis Knowledge Base."
+msgstr "يعرض مقالات الأسئلة الشائعة القابلة للبحث من قاعدة معرفة Xalantis الخاصة بك."
+
+msgid "Requires an API key with the finance:invoices:write and finance:payments:write scopes."
+msgstr "يتطلب مفتاح API يتضمن الصلاحيتين finance:invoices:write وfinance:payments:write."
+
+msgid "Requires an active CRM module and the crm:collect scope on this API key."
+msgstr "يتطلب وحدة CRM نشطة وصلاحية crm:collect على مفتاح API هذا."
+
+msgid "Requires an active CRM module and the crm:write scope."
+msgstr "يتطلب وحدة CRM نشطة وصلاحية crm:write."
+
+msgid "Requires an active Finance module and the finance:invoices:write + finance:payments:write scopes."
+msgstr "يتطلب وحدة Finance نشطة والصلاحيتين finance:invoices:write + finance:payments:write."
+
+msgid "Requires an active Service Desk module and the knowledge:read scope."
+msgstr "يتطلب وحدة Service Desk نشطة وصلاحية knowledge:read."
+
+msgid "Requires an active Service Desk module and the tickets:write scope."
+msgstr "يتطلب وحدة Service Desk نشطة وصلاحية tickets:write."
+
+msgid "Retry Queue & Cache Maintenance"
+msgstr "قائمة انتظار إعادة المحاولة وصيانة التخزين المؤقت"
+
+msgid "Retry queued items now"
+msgstr "إعادة محاولة إرسال العناصر المعلّقة الآن"
+
+msgid "Rotate your API key before its expiration date to avoid service interruption."
+msgstr "جدّد مفتاح API الخاص بك قبل تاريخ انتهاء صلاحيته لتجنب انقطاع الخدمة."
+
+msgid "Save Live Chat settings"
+msgstr "حفظ إعدادات الدردشة المباشرة"
+
+msgid "Save Public Hub slug"
+msgstr "حفظ الاسم اللطيف لـ Public Hub"
+
+msgid "Save WooCommerce settings"
+msgstr "حفظ إعدادات WooCommerce"
+
+msgid "Save form settings"
+msgstr "حفظ إعدادات النماذج"
+
+msgid "Save the API key"
+msgstr "حفظ مفتاح API"
+
+msgid "Save webhook secret"
+msgstr "حفظ المفتاح السري لـ Webhook"
+
+msgid "Scheduled maintenance"
+msgstr "صيانة مجدولة"
+
+msgid "Scopes required"
+msgstr "الصلاحيات المطلوبة"
+
+msgid "Search \"Xalantis\" in the Gutenberg Block Inserter (+) or paste any shortcode below."
+msgstr "ابحث عن \"Xalantis\" في أداة إدراج المكوّنات في Gutenberg (+) أو الصق أي رمز قصير أدناه."
+
+msgid "Search help articles"
+msgstr "البحث في مقالات المساعدة"
+
+msgid "Search help articles…"
+msgstr "ابحث في مقالات المساعدة…"
+
+msgid "Send message"
+msgstr "إرسال الرسالة"
+
+msgid "Service Desk Ticket"
+msgstr "تذكرة Service Desk"
+
+msgid "Service Desk tickets"
+msgstr "تذاكر Service Desk"
+
+msgid "Service Desk, SAV & SEO FAQ"
+msgstr "Service Desk وخدمة ما بعد البيع والأسئلة الشائعة (SEO)"
+
+msgid "Service Status Badge"
+msgstr "شارة حالة الخدمة"
+
+msgid "Service disruption"
+msgstr "اضطراب في الخدمة"
+
+msgid "Settings"
+msgstr "الإعدادات"
+
+msgid "Settings have been saved."
+msgstr "تم حفظ الإعدادات."
+
+msgid "Shipping"
+msgstr "الشحن"
+
+msgid "Shipping (%s)"
+msgstr "الشحن (%s)"
+
+msgid "Show company field"
+msgstr "إظهار حقل الشركة"
+
+msgid "Show live search bar"
+msgstr "إظهار شريط البحث المباشر"
+
+msgid "Show phone field"
+msgstr "إظهار حقل الهاتف"
+
+msgid "Shows real-time operational status from your Xalantis Status Page."
+msgstr "يعرض الحالة التشغيلية الفورية من صفحة الحالة الخاصة بك في Xalantis."
+
+msgid "Slug from /f/{slug} in Xalantis Forms."
+msgstr "الاسم اللطيف من المسار /f/{slug} في نماذج Xalantis."
+
+msgid "Stage UUID"
+msgstr "معرّف UUID للمرحلة"
+
+msgid "Standard gateways (Stripe, PayPal, Wave, Orange Money, COD, BACS, Cheque) are mapped automatically; this fallback applies to custom gateways."
+msgstr "يتم ربط بوابات الدفع القياسية (Stripe، PayPal، Wave، Orange Money، الدفع عند الاستلام COD، التحويل البنكي BACS، الشيك) تلقائياً؛ وتُطبَّق هذه الطريقة الاحتياطية على بوابات الدفع المخصصة."
+
+msgid "Start for free on the Startup plan using your Public Hub slug and Live Chat token without an API key, or connect a scoped API key on Pro & Enterprise plans."
+msgstr "ابدأ مجاناً على باقة Startup باستخدام الاسم اللطيف لـ Public Hub ورمز الدردشة المباشرة بدون مفتاح API، أو اربط مفتاح API محدد الصلاحيات في باقتَي Pro وEnterprise."
+
+msgid "Startup Free Tier & Pro API"
+msgstr "باقة Startup المجانية وواجهة API الاحترافية (Pro)"
+
+msgid "Static Segment UUID (optional)"
+msgstr "معرّف UUID للشريحة الثابتة (اختياري)"
+
+msgid "Status"
+msgstr "الحالة"
+
+msgid "Step-by-step setup documentation for Gutenberg blocks, Live Chat HMAC, form bridges, WooCommerce Finance and webhooks."
+msgstr "دليل إعداد خطوة بخطوة لمكوّنات Gutenberg، وتوثيق HMAC للدردشة المباشرة، وجسور النماذج، وربط Xalantis Finance مع WooCommerce، وWebhooks."
+
+msgid "Subject"
+msgstr "الموضوع"
+
+msgid "Submission destination"
+msgstr "وجهة الإرسال"
+
+msgid "Subscribe"
+msgstr "الاشتراك"
+
+msgid "Subscribe to our newsletter (a confirmation email will be sent)."
+msgstr "الاشتراك في نشرتنا البريدية (سيتم إرسال رسالة تأكيد بالبريد الإلكتروني)."
+
+msgid "Support"
+msgstr "الدعم"
+
+msgid "Support Widget"
+msgstr "ودجت الدعم"
+
+msgid "Support widget"
+msgstr "ودجت الدعم"
+
+msgid "Sync WooCommerce customers and companies to Xalantis CRM"
+msgstr "مزامنة عملاء وشركات WooCommerce مع CRM في Xalantis"
+
+msgid "TVA — Standard rate"
+msgstr "TVA — المعدل الأساسي"
+
+msgid "TVAB — Reduced rate"
+msgstr "TVAB — المعدل المخفّض"
+
+msgid "TVAC — Conventional exemption (0%)"
+msgstr "TVAC — إعفاء اتفاقي (0%)"
+
+msgid "TVAD — Statutory exemption (0%, TEE / RME)"
+msgstr "TVAD — إعفاء قانوني (0%، TEE / RME)"
+
+msgid "Target"
+msgstr "الهدف"
+
+msgid "Tax regime / FNE tax code (optional)"
+msgstr "النظام الضريبي / رمز ضريبة FNE (اختياري)"
+
+msgid "Test the connection"
+msgstr "اختبار الاتصال"
+
+msgid "Thank you! Your message has been received."
+msgstr "شكراً لك! تم استلام رسالتك بنجاح."
+
+msgid "The API key has been removed. This site no longer sends data to Xalantis."
+msgstr "تمت إزالة مفتاح API. لم يعد هذا الموقع يُرسل بيانات إلى Xalantis."
+
+msgid "The API key has been saved."
+msgstr "تم حفظ مفتاح API."
+
+msgid "The connection to Xalantis is active."
+msgstr "الاتصال بـ Xalantis نشط."
+
+msgid "The saved API key can no longer be read, probably because the security keys of this site changed. Paste the API key again."
+msgstr "تعذّرت قراءة مفتاح API المحفوظ، غالباً بسبب تغيّر مفاتيح الأمان الخاصة بهذا الموقع. يرجى لصق مفتاح API مرة أخرى."
+
+msgid "The saved Xalantis API key can no longer be decrypted"
+msgstr "تعذّر فك تشفير مفتاح API المحفوظ لـ Xalantis"
+
+msgid "The signing secret must contain at least 16 characters."
+msgstr "يجب أن يتكون المفتاح السري للتوقيع من 16 حرفاً على الأقل."
+
+msgid "The subscription service is temporarily unavailable. Please try again in a moment."
+msgstr "خدمة الاشتراك غير متاحة مؤقتاً. يرجى المحاولة مرة أخرى بعد قليل."
+
+msgid "The synchronisation log has been cleared."
+msgstr "تم مسح سجل المزامنة."
+
+msgid "This is not a valid Xalantis API key. Copy the whole key, which starts with sk_live_."
+msgstr "مفتاح API هذا غير صالح لـ Xalantis. انسخ المفتاح بالكامل والذي يبدأ بـ sk_live_."
+
+msgid "This site is not connected to Xalantis yet. Paste an API key to connect it."
+msgstr "هذا الموقع غير متصل بـ Xalantis بعد. الصق مفتاح API لربطه."
+
+msgid "This site talks to the Xalantis instance %s, set by the XALANTIS_API_BASE_URL constant."
+msgstr "يتصل هذا الموقع بمثيل Xalantis %s، المحدد عبر الثابت XALANTIS_API_BASE_URL."
+
+msgid "This site uses the API key %s."
+msgstr "يستخدم هذا الموقع مفتاح API %s."
+
+msgid "This site uses the API key defined in wp-config.php (%s)."
+msgstr "يستخدم هذا الموقع مفتاح API المعرّف في wp-config.php (%s)."
+
+msgid "Ticket Category UUID (optional)"
+msgstr "معرّف UUID لتصنيف التذكرة (اختياري)"
+
+msgid "Treasury Wallet Sub-Account UUID (optional)"
+msgstr "معرّف UUID للحساب الفرعي لمحفظة الخزينة (اختياري)"
+
+msgid "UTM & click-ID tracking"
+msgstr "تتبّع معلمات UTM ومعرّفات النقرات الإعلانية"
+
+msgid "Unknown"
+msgstr "غير معروف"
+
+msgid "Visit xalantis.com"
+msgstr "زيارة xalantis.com"
+
+msgid "Webhook signing secret"
+msgstr "المفتاح السري لتوقيع Webhook"
+
+msgid "Webhooks & Logs"
+msgstr "Webhooks والسجلات"
+
+msgid "Website"
+msgstr "الموقع الإلكتروني"
+
+msgid "Website Token"
+msgstr "رمز الموقع (Website Token)"
+
+msgid "Website inquiry"
+msgstr "استفسار من الموقع الإلكتروني"
+
+msgid "What Xalantis brings to WordPress & WooCommerce"
+msgstr "ما الذي تقدّمه Xalantis لمواقع WordPress ومتاجر WooCommerce"
+
+msgid "What is Xalantis?"
+msgstr "ما هي منصة Xalantis؟"
+
+msgid "When you submit a contact request, support ticket, newsletter subscription or use the Live Chat widget on this site, the information you provide (such as your name, email address and message) is securely transmitted to our Xalantis workspace so our team can respond to your request or confirm your subscription."
+msgstr "عند إرسالك طلب تواصل أو تذكرة دعم أو اشتراكاً في النشرة البريدية أو عند استخدامك ودجت الدردشة المباشرة على هذا الموقع، تُنقل البيانات التي تقدّمها (مثل الاسم والبريد الإلكتروني والرسالة) بأمان إلى مساحة عمل Xalantis الخاصة بنا حتى يتمكن فريقنا من الرد على طلبك أو تأكيد اشتراكك."
+
+msgid "Width (px)"
+msgstr "العرض (px)"
+
+msgid "WooCommerce"
+msgstr "WooCommerce"
+
+msgid "WooCommerce Finance sync"
+msgstr "مزامنة WooCommerce مع Xalantis Finance"
+
+msgid "WooCommerce Integration (CRM, Finance, SAV & Automations)"
+msgstr "تكامل WooCommerce (CRM وFinance وخدمة ما بعد البيع والأتمتة)"
+
+msgid "WooCommerce Order #%s"
+msgstr "طلب WooCommerce #%s"
+
+msgid "WooCommerce refund #%1$d on order #%2$s"
+msgstr "استرداد WooCommerce #%1$d على الطلب #%2$s"
+
+msgid "WordPress & WooCommerce Guide"
+msgstr "دليل WordPress وWooCommerce"
+
+msgid "Xalantis"
+msgstr "Xalantis"
+
+msgid "Xalantis Automation Webhook URL"
+msgstr "عنوان URL لـ Webhook الأتمتة في Xalantis"
+
+msgid "Xalantis Finance (Invoices, Payments & Refunds)"
+msgstr "Xalantis Finance (الفواتير والمدفوعات والمبالغ المستردة)"
+
+msgid "Xalantis Finance (WooCommerce)"
+msgstr "Xalantis Finance (WooCommerce)"
+
+msgid "Xalantis Finance for WooCommerce"
+msgstr "Xalantis Finance لـ WooCommerce"
+
+msgid "Xalantis Form Embed"
+msgstr "تضمين نموذج Xalantis"
+
+msgid "Xalantis Forms"
+msgstr "نماذج Xalantis"
+
+msgid "Xalantis Pending Submissions"
+msgstr "إرسالات Xalantis المعلّقة"
+
+msgid "Xalantis Settings"
+msgstr "إعدادات Xalantis"
+
+msgid "Xalantis connection & queue health"
+msgstr "سلامة اتصال Xalantis وقائمة الانتظار"
+
+msgid "Xalantis could not be reached right now. Try testing the connection again in a moment."
+msgstr "تعذّر الوصول إلى Xalantis في الوقت الحالي. جرّب اختبار الاتصال مرة أخرى بعد قليل."
+
+msgid "Xalantis credit note %1$s issued for refund #%2$d."
+msgstr "تم إصدار إشعار دائن %1$s في Xalantis للاسترداد #%2$d."
+
+msgid "Xalantis invoice %s created and awaiting approval before payment recording."
+msgstr "تم إنشاء فاتورة Xalantis %s وهي بانتظار الاعتماد قبل تسجيل الدفعة."
+
+msgid "Xalantis invoice %s issued."
+msgstr "تم إصدار فاتورة Xalantis %s."
+
+msgid "Xalantis is connected and healthy"
+msgstr "Xalantis متصل ويعمل بكفاءة"
+
+msgid "Xalantis is not configured yet"
+msgstr "لم تتم تهيئة Xalantis بعد"
+
+msgid "Xalantis is the all-in-one business platform for SMEs and growing teams: CRM & Sales, Finance (Invoicing, Treasury & Credit Notes), Omnichannel Service Desk & Esli AI Live Chat, Forms, Calendar Bookings, HR & Recruitment and Automations on unified data."
+msgstr "Xalantis هي منصة الأعمال المتكاملة للشركات الصغيرة والمتوسطة والفرق المتنامية: إدارة علاقات العملاء والمبيعات (CRM)، والإدارة المالية (الفوترة والخزينة والإشعارات الدائنة)، ومركز خدمة العملاء متعدد القنوات (Service Desk) والدردشة المباشرة المدعومة بالذكاء الاصطناعي Esli، والنماذج، وحجوزات المواعيد، والموارد البشرية والتوظيف، والأتمتة ضمن بيانات موحّدة."
+
+msgid "Xalantis rejected this API key (invalid, expired, or inactive organisation). Check the key in Xalantis."
+msgstr "رفضت منصة Xalantis مفتاح API هذا (غير صالح أو منتهي الصلاحية أو أن المؤسسة غير نشطة). تحقّق من المفتاح في Xalantis."
+
+msgid "Xalantis retry queue has pending items"
+msgstr "توجد عناصر معلّقة في قائمة انتظار إعادة المحاولة لـ Xalantis"
+
+msgid "Xalantis sections"
+msgstr "أقسام Xalantis"
+
+msgid "Xalantis — Calendar Booking"
+msgstr "Xalantis — حجز المواعيد"
+
+msgid "Xalantis — Contact & Support Form"
+msgstr "Xalantis — نموذج التواصل والدعم"
+
+msgid "Xalantis — Form Embed"
+msgstr "Xalantis — تضمين نموذج"
+
+msgid "Xalantis — Help Center & FAQ"
+msgstr "Xalantis — مركز المساعدة والأسئلة الشائعة"
+
+msgid "Xalantis — Job Openings (Careers)"
+msgstr "Xalantis — الوظائف الشاغرة"
+
+msgid "Xalantis — Newsletter (Double Opt-in)"
+msgstr "Xalantis — النشرة البريدية (التأكيد المزدوج)"
+
+msgid "Xalantis — Prospect Events"
+msgstr "Xalantis — فعاليات العملاء المحتملين"
+
+msgid "Xalantis — Service Status Badge"
+msgstr "Xalantis — شارة حالة الخدمة"
+
+msgid "Xalantis — Support Widget"
+msgstr "Xalantis — ودجت الدعم"
+
+msgid "Xalantis — The All-in-One Operating System for Modern Businesses"
+msgstr "Xalantis — نظام التشغيل المتكامل لإدارة الأعمال الحديثة"
+
+msgid "Yes"
+msgstr "نعم"
+
+msgid "Yes (ready)"
+msgstr "نعم (جاهز)"
+
+msgid "Yes (scopes unverified)"
+msgstr "نعم (لم يتم التحقق من الصلاحيات)"
+
+msgid "You are not allowed to access this order."
+msgstr "غير مسموح لك بالوصول إلى هذا الطلب."
+
+msgid "You are not allowed to manage Xalantis settings."
+msgstr "غير مسموح لك بإدارة إعدادات Xalantis."
+
+msgid "You are not allowed to manage the Xalantis connection."
+msgstr "غير مسموح لك بإدارة اتصال Xalantis."
+
+msgid "Your WordPress security salts changed. Paste a fresh API key in Xalantis settings."
+msgstr "تغيّرت مفاتيح التشفير الأمنية (Salts) في WordPress. يرجى لصق مفتاح API جديد في إعدادات Xalantis."
+
+msgid "Your WordPress site is properly linked to Xalantis."
+msgstr "موقع WordPress الخاص بك مرتبط بـ Xalantis بشكل صحيح."
+
+msgid "Your Xalantis API key expires soon"
+msgstr "ستنتهي صلاحية مفتاح API الخاص بـ Xalantis قريباً"
+
+msgid "Your Xalantis API key has expired"
+msgstr "انتهت صلاحية مفتاح API الخاص بـ Xalantis"
+
+msgid "Your message could not be sent right now. Please try again in a moment."
+msgstr "تعذّر إرسال رسالتك حالياً. يرجى المحاولة مرة أخرى بعد قليل."
+
+msgid "Your support request for this order has been sent to our team."
+msgstr "تم إرسال طلب الدعم الخاص بهذا الطلب إلى فريقنا."

@@ -154,7 +154,7 @@ button.xalantis-button:hover {
 	margin: 16px 0;
 	padding: 12px 16px;
 	border-radius: 8px;
-	border-left: 4px solid var(--xalantis-success-border);
+	border-inline-start: 4px solid var(--xalantis-success-border);
 	background: var(--xalantis-success-bg);
 	color: var(--xalantis-success-text);
 	font-size: 0.9375rem;
@@ -163,7 +163,7 @@ button.xalantis-button:hover {
 
 .xalantis-inline-feedback.is-error,
 .xalantis-contact-feedback.is-error {
-	border-left-color: var(--xalantis-error-border);
+	border-inline-start-color: var(--xalantis-error-border);
 	background: var(--xalantis-error-bg);
 	color: var(--xalantis-error-text);
 }

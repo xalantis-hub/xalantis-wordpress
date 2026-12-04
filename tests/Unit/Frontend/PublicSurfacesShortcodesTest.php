@@ -38,6 +38,7 @@ final class PublicSurfacesShortcodesTest extends TestCase {
 
 		Functions\stubTranslationFunctions();
 		Functions\stubEscapeFunctions();
+		Functions\when( 'get_locale' )->justReturn( '' );
 		Functions\when( 'wp_enqueue_style' )->justReturn( null );
 		Functions\when( 'wp_enqueue_script' )->justReturn( null );
 		Functions\when( 'wp_parse_url' )->alias( 'parse_url' );
@@ -106,6 +107,14 @@ final class PublicSurfacesShortcodesTest extends TestCase {
 
 		$inline = $booking->render( array( 'meeting_slug' => 'demo-30min' ) );
 		self::assertStringContainsString( 'src="https://xalantis.com/o/atelier-naya/meetings/demo-30min"', $inline );
+
+		$localized = $booking->render(
+			array(
+				'meeting_slug' => 'demo-30min',
+				'locale'       => 'es',
+			)
+		);
+		self::assertStringContainsString( 'src="https://xalantis.com/o/atelier-naya/meetings/demo-30min?lang=es"', $localized );
 
 		$modal = $booking->render(
 			array(

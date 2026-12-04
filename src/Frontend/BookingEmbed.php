@@ -10,6 +10,7 @@ namespace Xalantis\WordPress\Frontend;
 use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -183,7 +184,10 @@ final class BookingEmbed {
 			: '';
 
 		if ( '' !== $meeting_slug && 1 === preg_match( SiteSettings::SLUG_PATTERN, $meeting_slug ) ) {
-			return $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/meetings/' . rawurlencode( $meeting_slug );
+			return $this->append_lang_param(
+				$this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/meetings/' . rawurlencode( $meeting_slug ),
+				$atts
+			);
 		}
 
 		$offer_uuid = isset( $atts['offer_uuid'] ) && is_string( $atts['offer_uuid'] )
@@ -191,9 +195,32 @@ final class BookingEmbed {
 			: '';
 
 		if ( '' !== $offer_uuid && 1 === preg_match( SiteSettings::UUID_PATTERN, $offer_uuid ) ) {
-			return $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/booking/offers/' . rawurlencode( $offer_uuid );
+			return $this->append_lang_param(
+				$this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/booking/offers/' . rawurlencode( $offer_uuid ),
+				$atts
+			);
 		}
 
-		return $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/booking';
+		return $this->append_lang_param(
+			$this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/booking',
+			$atts
+		);
+	}
+
+	/**
+	 * Appends ?lang={locale} for Xalantis PublicLocaleResolver when an explicit or active non-default locale is present.
+	 *
+	 * @param string               $url  Base booking URL.
+	 * @param array<string, mixed> $atts Shortcode/block attributes.
+	 */
+	private function append_lang_param( string $url, array $atts ): string {
+		$explicit = isset( $atts['locale'] ) && is_string( $atts['locale'] ) ? $atts['locale'] : '';
+		$lang     = LocaleManager::two_letter_code( $explicit );
+
+		if ( '' !== $lang && in_array( $lang, LocaleManager::SUPPORTED_TWO_LETTER_CODES, true ) ) {
+			$url .= '?' . http_build_query( array( 'lang' => $lang ), '', '&', PHP_QUERY_RFC3986 );
+		}
+
+		return $url;
 	}
 }

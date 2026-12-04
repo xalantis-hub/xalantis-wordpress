@@ -76,6 +76,10 @@
 					payload[ key ] = value;
 				} );
 
+				if ( ! payload.xalantis_locale && document.documentElement && document.documentElement.lang ) {
+					payload.xalantis_locale = document.documentElement.lang.slice( 0, 20 );
+				}
+
 				var attribution = readAttributionCookie();
 				if ( attribution ) {
 					payload.attribution = attribution;
@@ -212,6 +216,9 @@
 				timer = setTimeout( function () {
 					var endpoint = input.getAttribute( 'data-xalantis-kb-endpoint' );
 					var url = endpoint + ( endpoint.indexOf( '?' ) >= 0 ? '&' : '?' ) + 'q=' + encodeURIComponent( query );
+					if ( url.indexOf( 'locale=' ) < 0 && document.documentElement && document.documentElement.lang ) {
+						url += '&locale=' + encodeURIComponent( document.documentElement.lang.slice( 0, 20 ) );
+					}
 					window.fetch( url, { headers: { Accept: 'application/json' } } )
 						.then( function ( r ) { return r.ok ? r.json() : null; } )
 						.then( function ( data ) {
@@ -222,7 +229,7 @@
 							if ( data.items.length === 0 ) {
 								var empty = document.createElement( 'p' );
 								empty.className = 'xalantis-kb-empty';
-								empty.textContent = data.empty_message || 'Aucun article correspondant.';
+								empty.textContent = data.empty_message || 'No matching articles found.';
 								list.appendChild( empty );
 								return;
 							}
@@ -241,7 +248,7 @@
 									link.href = item.url;
 									link.target = '_blank';
 									link.rel = 'noopener noreferrer';
-									link.textContent = data.read_more_label || 'Lire l’article complet';
+									link.textContent = data.read_more_label || 'Read full article';
 									body.appendChild( link );
 								}
 								details.appendChild( summary );

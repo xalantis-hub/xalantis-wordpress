@@ -122,7 +122,13 @@
 					options: [
 						{ label: __( 'Automatic (WordPress language)', 'xalantis' ), value: '' },
 						{ label: 'Français (fr)', value: 'fr' },
-						{ label: 'English (en)', value: 'en' }
+						{ label: 'English (en)', value: 'en' },
+						{ label: 'Español (es)', value: 'es' },
+						{ label: 'Deutsch (de)', value: 'de' },
+						{ label: 'Português (pt)', value: 'pt' },
+						{ label: 'Italiano (it)', value: 'it' },
+						{ label: 'Nederlands (nl)', value: 'nl' },
+						{ label: 'العربية (ar)', value: 'ar' }
 					],
 					onChange: function ( v ) { setAttrs( { locale: v } ); }
 				} )

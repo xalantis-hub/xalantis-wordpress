@@ -10,6 +10,7 @@ namespace Xalantis\WordPress\Frontend;
 use Closure;
 use Xalantis\WordPress\Settings\CredentialStore;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -316,15 +317,11 @@ final class LiveChatInjector {
 	}
 
 	/**
-	 * Resolves a 2-letter locale supported by Live Chat (fr or en).
+	 * Resolves a 2-letter locale supported by Xalantis Live Chat.
 	 */
 	private function resolve_two_letter_locale(): string {
-		if ( ! function_exists( 'get_locale' ) ) {
-			return '';
-		}
+		$short = LocaleManager::two_letter_code();
 
-		$short = substr( strtolower( trim( (string) get_locale() ) ), 0, 2 );
-
-		return in_array( $short, array( 'fr', 'en' ), true ) ? $short : '';
+		return in_array( $short, LocaleManager::SUPPORTED_TWO_LETTER_CODES, true ) ? $short : '';
 	}
 }

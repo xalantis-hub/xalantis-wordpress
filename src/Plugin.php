@@ -37,6 +37,7 @@ use Xalantis\WordPress\Security\SecretBox;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\CredentialStore;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 use Xalantis\WordPress\Webhooks\InboundWebhookController;
 
 defined( 'ABSPATH' ) || exit;
@@ -222,6 +223,8 @@ final class Plugin {
 	 * Hooked on plugins_loaded by boot(); not meant to be called directly.
 	 */
 	public function register_hooks(): void {
+		( new LocaleManager( $this->plugin_file ) )->register();
+
 		$api_client_provider = Closure::fromCallable( array( $this, 'api_client' ) );
 		$secret_store_getter = Closure::fromCallable( array( $this, 'credential_store' ) );
 		$base_url            = $this->api_base_url();

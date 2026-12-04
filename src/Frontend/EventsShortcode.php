@@ -10,6 +10,7 @@ namespace Xalantis\WordPress\Frontend;
 use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -127,6 +128,12 @@ final class EventsShortcode {
 		$url = $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/events';
 		if ( '' !== $event_slug && 1 === preg_match( SiteSettings::SLUG_PATTERN, $event_slug ) ) {
 			$url .= '/' . rawurlencode( $event_slug );
+		}
+
+		$explicit_locale = isset( $atts['locale'] ) && is_string( $atts['locale'] ) ? $atts['locale'] : '';
+		$lang            = LocaleManager::two_letter_code( $explicit_locale );
+		if ( '' !== $lang && in_array( $lang, LocaleManager::SUPPORTED_TWO_LETTER_CODES, true ) ) {
+			$url .= '?' . http_build_query( array( 'lang' => $lang ), '', '&', PHP_QUERY_RFC3986 );
 		}
 
 		return sprintf(

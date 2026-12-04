@@ -15,6 +15,7 @@ use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\SiteSettings;
 use Xalantis\WordPress\Support\ClientIpRateLimiter;
+use Xalantis\WordPress\Support\LocaleManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -186,8 +187,18 @@ final class KnowledgeShortcode {
 		}
 
 		$search_endpoint = function_exists( 'rest_url' ) ? rest_url( self::REST_NAMESPACE . self::REST_SEARCH_ROUTE ) : '';
-		if ( '' !== $search_endpoint && '' !== $category ) {
-			$search_endpoint .= '?' . http_build_query( array( 'category' => $category ), '', '&', PHP_QUERY_RFC3986 );
+		if ( '' !== $search_endpoint ) {
+			$query_args = array();
+			if ( '' !== $category ) {
+				$query_args['category'] = $category;
+			}
+			$active_locale = LocaleManager::current_locale();
+			if ( '' !== $active_locale ) {
+				$query_args['locale'] = $active_locale;
+			}
+			if ( array() !== $query_args ) {
+				$search_endpoint .= '?' . http_build_query( $query_args, '', '&', PHP_QUERY_RFC3986 );
+			}
 		}
 
 		ob_start();
@@ -257,8 +268,10 @@ final class KnowledgeShortcode {
 			return new WP_REST_Response( array( 'items' => array() ), 503 );
 		}
 
-		$raw_cat  = $request->get_param( 'category' );
-		$category = is_string( $raw_cat ) ? sanitize_key( $raw_cat ) : '';
+		$raw_cat          = $request->get_param( 'category' );
+		$category         = is_string( $raw_cat ) ? sanitize_key( $raw_cat ) : '';
+		$raw_locale       = $request->get_param( 'locale' );
+		$requested_locale = is_string( $raw_locale ) ? $raw_locale : '';
 
 		$params = array(
 			'query' => $query,
@@ -271,13 +284,18 @@ final class KnowledgeShortcode {
 		$result = $api_client->get( 'knowledge/search', $params );
 		$items  = $result->is_successful() ? $this->normalize_articles( $result->data() ) : array();
 
-		return new WP_REST_Response(
-			array(
-				'items'           => $items,
-				'empty_message'   => __( 'No matching articles found.', 'xalantis' ),
-				'read_more_label' => __( 'Read full article', 'xalantis' ),
-			),
-			200
+		return LocaleManager::with_locale(
+			$requested_locale,
+			static function () use ( $items ): WP_REST_Response {
+				return new WP_REST_Response(
+					array(
+						'items'           => $items,
+						'empty_message'   => __( 'No matching articles found.', 'xalantis' ),
+						'read_more_label' => __( 'Read full article', 'xalantis' ),
+					),
+					200
+				);
+			}
 		);
 	}
 

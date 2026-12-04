@@ -11,6 +11,7 @@ use Closure;
 use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 use Xalantis\WordPress\Support\UrlNormalizer;
 use Xalantis\WordPress\Support\UtmCapture;
 
@@ -228,10 +229,13 @@ final class LeadTicketIntakeService {
 				$consent_text = __( 'I agree to receive newsletter emails and understand that I can unsubscribe at any time.', 'xalantis' );
 			}
 
+			$explicit_locale = is_string( $submission['locale'] ?? null ) ? $submission['locale'] : '';
+			$resolved_locale = LocaleManager::current_locale( $explicit_locale );
+
 			$optin_payload = array(
 				'email'   => $email,
 				'source'  => 'wordpress_' . $feature_source,
-				'locale'  => substr( get_locale(), 0, 16 ),
+				'locale'  => substr( '' !== $resolved_locale ? $resolved_locale : ( function_exists( 'get_locale' ) ? (string) get_locale() : 'en_US' ), 0, 16 ),
 				'consent' => array(
 					'accepted'    => true,
 					'text'        => $consent_text,

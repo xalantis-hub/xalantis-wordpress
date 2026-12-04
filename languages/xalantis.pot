@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Xalantis 0.2.0\n"
 "Report-Msgid-Bugs-To: https://xalantis.com\n"
-"POT-Creation-Date: 2026-12-03 12:00+0000\n"
+"POT-Creation-Date: 2026-12-04 12:00+0000\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -44,6 +44,9 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
+msgid "Ask for first and last name"
+msgstr ""
+
 msgid "Attempts"
 msgstr ""
 
@@ -51,6 +54,9 @@ msgid "Authenticated visitors (HMAC)"
 msgstr ""
 
 msgid "Authentication required."
+msgstr ""
+
+msgid "Automatic (WordPress language)"
 msgstr ""
 
 msgid "Automatic (use WooCommerce tax rates without FNE code)"
@@ -77,25 +83,40 @@ msgstr ""
 msgid "Book an appointment"
 msgstr ""
 
+msgid "Booking Offer UUID (optional)"
+msgstr ""
+
 msgid "Bookings, Careers & Events"
-msgstr ""
-
-msgid "Bottom left"
-msgstr ""
-
-msgid "Bottom right"
 msgstr ""
 
 msgid "Browse guides, tutorials and answers to common questions across every Xalantis workspace module."
 msgstr ""
 
+msgid "Button label"
+msgstr ""
+
+msgid "Button label (modal mode)"
+msgstr ""
+
 msgid "CRM Contact + Service Desk Ticket"
+msgstr ""
+
+msgid "CRM Contact + Ticket"
 msgstr ""
 
 msgid "CRM Contact / Lead"
 msgstr ""
 
+msgid "CRM Meeting Link Slug (optional)"
+msgstr ""
+
 msgid "CRM Pipeline & Stage UUIDs (optional)"
+msgstr ""
+
+msgid "CRM Pipeline UUID (optional)"
+msgstr ""
+
+msgid "CRM Stage UUID (optional)"
 msgstr ""
 
 msgid "CRM, Forms & UTM Attribution"
@@ -116,6 +137,9 @@ msgstr ""
 msgid "Cash / Cash on delivery"
 msgstr ""
 
+msgid "Category slug or UUID (optional)"
+msgstr ""
+
 msgid "Chat with us"
 msgstr ""
 
@@ -134,6 +158,12 @@ msgstr ""
 msgid "Close"
 msgstr ""
 
+msgid "Collects GDPR double opt-in newsletter sign-ups into Xalantis CRM."
+msgstr ""
+
+msgid "Communication Topic UUID (optional)"
+msgstr ""
+
 msgid "Company (optional)"
 msgstr ""
 
@@ -143,7 +173,28 @@ msgstr ""
 msgid "Compare the free Startup plan with Pro and Enterprise tiers, or apply to the Xalantis Startups & Incubators program."
 msgstr ""
 
+msgid "Configure your Public Hub slug and optional event slug."
+msgstr ""
+
+msgid "Configure your Public Hub slug or meeting link to display booking slots."
+msgstr ""
+
+msgid "Connect Xalantis and authorise this site origin on your Public Hub Support surface (or set a Public Hub slug)."
+msgstr ""
+
+msgid "Connect Xalantis with an API key granting the crm:collect scope."
+msgstr ""
+
+msgid "Connect Xalantis with crm:write or tickets:write scope, or embed a Public Hub Lead Form."
+msgstr ""
+
+msgid "Connect Xalantis with knowledge:read scope to render published articles."
+msgstr ""
+
 msgid "Connect an API key (Pro/Enterprise) or enter your Live Chat token / Public Hub slug (Startup)."
+msgstr ""
+
+msgid "Connect your WordPress & WooCommerce site to Xalantis: Live Chat, support widget, CRM forms, Finance invoicing, bookings, jobs & FAQ."
 msgstr ""
 
 msgid "Connected form plugins"
@@ -188,7 +239,7 @@ msgstr ""
 msgid "Credited"
 msgstr ""
 
-msgid "Customer & Order sync"
+msgid "Custom GDPR consent text (optional)"
 msgstr ""
 
 msgid "Customer & Order sync (CRM)"
@@ -200,7 +251,13 @@ msgstr ""
 msgid "Degraded performance"
 msgstr ""
 
+msgid "Delivers contact leads to Xalantis CRM or support requests to Service Desk."
+msgstr ""
+
 msgid "Describe your issue regarding order #%s"
+msgstr ""
+
+msgid "Destination"
 msgstr ""
 
 msgid "Developed by Wazmine, Xalantis unifies your CRM, Invoicing & Treasury (Finance), Omnichannel Service Desk, Esli AI Copilot, Forms, Bookings, HR & Recruitment, Projects and Automations in one sovereign workspace — seamlessly connected to your WordPress site and WooCommerce store."
@@ -215,7 +272,13 @@ msgstr ""
 msgid "Display a double opt-in newsletter checkbox on checkout"
 msgstr ""
 
+msgid "Display mode"
+msgstr ""
+
 msgid "Display the floating Live Chat launcher on public pages"
+msgstr ""
+
+msgid "Displays live job offers from your Xalantis Careers feed with Schema.org JobPosting SEO."
 msgstr ""
 
 msgid "Documentation"
@@ -231,6 +294,18 @@ msgid "Email address"
 msgstr ""
 
 msgid "Embed your Service Desk chat launcher across WordPress, automatically authenticate logged-in members and WooCommerce buyers via HMAC, and answer visitors 24/7 with Esli AI."
+msgstr ""
+
+msgid "Embeds Xalantis appointment scheduling or CRM commercial meeting links."
+msgstr ""
+
+msgid "Embeds a published Xalantis Form (/f/{slug}/embed)."
+msgstr ""
+
+msgid "Embeds your Xalantis B2B event registration surface."
+msgstr ""
+
+msgid "Embeds your Xalantis Service Desk support portal iframe."
 msgstr ""
 
 msgid "Embeds your real-time Xalantis Service Desk & Esli AI chat launcher across your WordPress site. Works on all plans, including Startup."
@@ -249,6 +324,12 @@ msgid "Endpoint"
 msgstr ""
 
 msgid "Endpoint URL to register in Xalantis > Settings > Developers > Webhooks:"
+msgstr ""
+
+msgid "Enter the slug of a published Xalantis Form in the block settings."
+msgstr ""
+
+msgid "Event slug (optional)"
 msgstr ""
 
 msgid "Events"
@@ -275,6 +356,9 @@ msgstr ""
 msgid "Fee"
 msgstr ""
 
+msgid "Filter by department (optional)"
+msgstr ""
+
 msgid "Finance module and scopes (finance:invoices:write, finance:payments:write) are active."
 msgstr ""
 
@@ -285,6 +369,9 @@ msgid "Form"
 msgstr ""
 
 msgid "Form Builders & Marketing Attribution"
+msgstr ""
+
+msgid "Form slug"
 msgstr ""
 
 msgid "Forms & CRM"
@@ -308,6 +395,9 @@ msgstr ""
 msgid "HTTP"
 msgstr ""
 
+msgid "Height (px)"
+msgstr ""
+
 msgid "Help Center"
 msgstr ""
 
@@ -326,10 +416,19 @@ msgstr ""
 msgid "If this address can be subscribed, a confirmation email is on its way."
 msgstr ""
 
+msgid "Iframe title"
+msgstr ""
+
 msgid "In Xalantis, open Settings, Developers, API keys, then create a key that only has the permissions this site needs. For stronger security, define the XALANTIS_API_KEY constant in wp-config.php instead."
 msgstr ""
 
 msgid "Inbound Webhooks (Real-Time Cache Invalidation)"
+msgstr ""
+
+msgid "Include optional newsletter checkbox"
+msgstr ""
+
+msgid "Inline calendar"
 msgstr ""
 
 msgid "Inspect API v1 scopes, idempotency guarantees, HMAC webhook signatures and SDK resources."
@@ -353,10 +452,10 @@ msgstr ""
 msgid "Knowledge Base & FAQ"
 msgstr ""
 
-msgid "Last name"
+msgid "Language"
 msgstr ""
 
-msgid "Launcher style & position"
+msgid "Last name"
 msgstr ""
 
 msgid "Learn more about this plugin →"
@@ -383,10 +482,19 @@ msgstr ""
 msgid "Live Chat active"
 msgstr ""
 
+msgid "Maximum articles"
+msgstr ""
+
+msgid "Maximum offers shown"
+msgstr ""
+
 msgid "Message"
 msgstr ""
 
 msgid "Mobile Money (Wave, Orange, MTN, Moov…)"
+msgstr ""
+
+msgid "Modal CTA button"
 msgstr ""
 
 msgid "My Account SAV tickets"
@@ -417,6 +525,9 @@ msgid "No matching articles found."
 msgstr ""
 
 msgid "No open positions at the moment."
+msgstr ""
+
+msgid "No published job offers found (or Public Hub Careers surface not enabled yet)."
 msgstr ""
 
 msgid "None"
@@ -461,6 +572,12 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+msgid "Output Schema.org FAQPage JSON-LD"
+msgstr ""
+
+msgid "Output Schema.org JobPosting JSON-LD"
+msgstr ""
+
 msgid "Overdue"
 msgstr ""
 
@@ -488,12 +605,6 @@ msgstr ""
 msgid "Phone (optional)"
 msgstr ""
 
-msgid "Pill label (optional)"
-msgstr ""
-
-msgid "Pill with label"
-msgstr ""
-
 msgid "Plans & free Startup tier"
 msgstr ""
 
@@ -509,10 +620,13 @@ msgstr ""
 msgid "Plugin version"
 msgstr ""
 
-msgid "Position"
+msgid "Prospect Events"
 msgstr ""
 
-msgid "Prospect Events"
+msgid "Public Hub Lead Form Embed"
+msgstr ""
+
+msgid "Public Hub Lead Form Slug (for embed mode)"
 msgstr ""
 
 msgid "Public Hub Slug (Startup Plan & Public Surfaces)"
@@ -521,10 +635,16 @@ msgstr ""
 msgid "Public Hub slug"
 msgstr ""
 
+msgid "Public Hub slug override (optional)"
+msgstr ""
+
 msgid "Public embed available via %s; add forms:read to unlock API metadata."
 msgstr ""
 
 msgid "Publish your Calendar meeting links (inline or modal), job openings (Schema.org/JobPosting), dynamic Xalantis Forms and prospect events with 9 Gutenberg blocks."
+msgstr ""
+
+msgid "Publish your Xalantis Service Desk Status surface to display the live badge."
 msgstr ""
 
 msgid "Purge cached transients"
@@ -584,6 +704,9 @@ msgstr ""
 msgid "Remove the API key"
 msgstr ""
 
+msgid "Renders searchable FAQ articles from your Xalantis Knowledge Base."
+msgstr ""
+
 msgid "Requires an API key with the finance:invoices:write and finance:payments:write scopes."
 msgstr ""
 
@@ -609,9 +732,6 @@ msgid "Retry queued items now"
 msgstr ""
 
 msgid "Rotate your API key before its expiration date to avoid service interruption."
-msgstr ""
-
-msgid "Round bubble"
 msgstr ""
 
 msgid "Save Live Chat settings"
@@ -677,6 +797,21 @@ msgstr ""
 msgid "Shipping (%s)"
 msgstr ""
 
+msgid "Show company field"
+msgstr ""
+
+msgid "Show live search bar"
+msgstr ""
+
+msgid "Show phone field"
+msgstr ""
+
+msgid "Shows real-time operational status from your Xalantis Status Page."
+msgstr ""
+
+msgid "Slug from /f/{slug} in Xalantis Forms."
+msgstr ""
+
 msgid "Stage UUID"
 msgstr ""
 
@@ -687,6 +822,9 @@ msgid "Start for free on the Startup plan using your Public Hub slug and Live Ch
 msgstr ""
 
 msgid "Startup Free Tier & Pro API"
+msgstr ""
+
+msgid "Static Segment UUID (optional)"
 msgstr ""
 
 msgid "Status"
@@ -821,6 +959,9 @@ msgstr ""
 msgid "When you submit a contact request, support ticket, newsletter subscription or use the Live Chat widget on this site, the information you provide (such as your name, email address and message) is securely transmitted to our Xalantis workspace so our team can respond to your request or confirm your subscription."
 msgstr ""
 
+msgid "Width (px)"
+msgstr ""
+
 msgid "WooCommerce"
 msgstr ""
 
@@ -828,9 +969,6 @@ msgid "WooCommerce Finance sync"
 msgstr ""
 
 msgid "WooCommerce Integration (CRM, Finance, SAV & Automations)"
-msgstr ""
-
-msgid "WooCommerce Integration (CRM, SAV & Automations)"
 msgstr ""
 
 msgid "WooCommerce Order #%s"
@@ -866,6 +1004,9 @@ msgstr ""
 msgid "Xalantis Pending Submissions"
 msgstr ""
 
+msgid "Xalantis Settings"
+msgstr ""
+
 msgid "Xalantis connection & queue health"
 msgstr ""
 
@@ -897,6 +1038,33 @@ msgid "Xalantis retry queue has pending items"
 msgstr ""
 
 msgid "Xalantis sections"
+msgstr ""
+
+msgid "Xalantis — Calendar Booking"
+msgstr ""
+
+msgid "Xalantis — Contact & Support Form"
+msgstr ""
+
+msgid "Xalantis — Form Embed"
+msgstr ""
+
+msgid "Xalantis — Help Center & FAQ"
+msgstr ""
+
+msgid "Xalantis — Job Openings (Careers)"
+msgstr ""
+
+msgid "Xalantis — Newsletter (Double Opt-in)"
+msgstr ""
+
+msgid "Xalantis — Prospect Events"
+msgstr ""
+
+msgid "Xalantis — Service Status Badge"
+msgstr ""
+
+msgid "Xalantis — Support Widget"
 msgstr ""
 
 msgid "Xalantis — The All-in-One Operating System for Modern Businesses"
@@ -937,4 +1105,3 @@ msgstr ""
 
 msgid "Your support request for this order has been sent to our team."
 msgstr ""
-

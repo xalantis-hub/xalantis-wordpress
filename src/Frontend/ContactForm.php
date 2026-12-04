@@ -16,6 +16,7 @@ use Xalantis\WordPress\Integrations\LeadTicketIntakeService;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\SiteSettings;
 use Xalantis\WordPress\Support\ClientIpRateLimiter;
+use Xalantis\WordPress\Support\LocaleManager;
 use Xalantis\WordPress\Support\UrlNormalizer;
 
 defined( 'ABSPATH' ) || exit;
@@ -263,6 +264,10 @@ final class ContactForm {
 			<?php if ( '' !== $topic_uuid ) : ?>
 				<input type="hidden" name="xalantis_topic_uuid" value="<?php echo esc_attr( $topic_uuid ); ?>" />
 			<?php endif; ?>
+			<?php $active_locale = LocaleManager::current_locale(); ?>
+			<?php if ( '' !== $active_locale ) : ?>
+				<input type="hidden" name="xalantis_locale" value="<?php echo esc_attr( $active_locale ); ?>" />
+			<?php endif; ?>
 			<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">
 				<label for="<?php echo esc_attr( 'xalantis-contact-hp' . $suffix ); ?>"><?php esc_html_e( 'Website', 'xalantis' ); ?></label>
 				<input type="text" id="<?php echo esc_attr( 'xalantis-contact-hp' . $suffix ); ?>" name="<?php echo esc_attr( self::HONEYPOT_FIELD ); ?>" tabindex="-1" autocomplete="off" />
@@ -324,46 +329,54 @@ final class ContactForm {
 	 * @param WP_REST_Request $request Incoming REST request.
 	 */
 	public function handle_rest_submission( WP_REST_Request $request ): WP_REST_Response {
-		$json_params = $request->get_json_params();
-		$input       = array() !== $json_params ? $json_params : $request->get_body_params();
+		$json_params      = $request->get_json_params();
+		$input            = array() !== $json_params ? $json_params : $request->get_body_params();
+		$requested_locale = isset( $input['xalantis_locale'] ) && is_string( $input['xalantis_locale'] )
+			? $input['xalantis_locale']
+			: ( isset( $input['locale'] ) && is_string( $input['locale'] ) ? $input['locale'] : '' );
 
-		if ( ! empty( $input[ self::HONEYPOT_FIELD ] ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => true,
-					'status'  => self::STATUS_SENT,
-					'message' => $this->feedback_message( self::STATUS_SENT ),
-				),
-				200
-			);
-		}
+		return LocaleManager::with_locale(
+			$requested_locale,
+			function () use ( $input, $request ): WP_REST_Response {
+				if ( ! empty( $input[ self::HONEYPOT_FIELD ] ) ) {
+					return new WP_REST_Response(
+						array(
+							'success' => true,
+							'status'  => self::STATUS_SENT,
+							'message' => $this->feedback_message( self::STATUS_SENT ),
+						),
+						200
+					);
+				}
 
-		if ( ! $this->rate_limiter->allow( 'contact', 6, 60 ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'status'  => self::STATUS_UNAVAILABLE,
-					'message' => $this->feedback_message( self::STATUS_UNAVAILABLE ),
-				),
-				429
-			);
-		}
+				if ( ! $this->rate_limiter->allow( 'contact', 6, 60 ) ) {
+					return new WP_REST_Response(
+						array(
+							'success' => false,
+							'status'  => self::STATUS_UNAVAILABLE,
+							'message' => $this->feedback_message( self::STATUS_UNAVAILABLE ),
+						),
+						429
+					);
+				}
 
-		$source_url = UrlNormalizer::absolute_local_url(
-			$input['source_url'] ?? $request->get_header( 'referer' ),
-			home_url( '/' )
-		);
+				$source_url = UrlNormalizer::absolute_local_url(
+					$input['source_url'] ?? $request->get_header( 'referer' ),
+					home_url( '/' )
+				);
 
-		$status    = $this->process_input( $input, $source_url );
-		$http_code = self::STATUS_SENT === $status ? 200 : ( self::STATUS_INVALID === $status ? 422 : 503 );
+				$status    = $this->process_input( $input, $source_url );
+				$http_code = self::STATUS_SENT === $status ? 200 : ( self::STATUS_INVALID === $status ? 422 : 503 );
 
-		return new WP_REST_Response(
-			array(
-				'success' => self::STATUS_SENT === $status,
-				'status'  => $status,
-				'message' => $this->feedback_message( $status ),
-			),
-			$http_code
+				return new WP_REST_Response(
+					array(
+						'success' => self::STATUS_SENT === $status,
+						'status'  => $status,
+						'message' => $this->feedback_message( $status ),
+					),
+					$http_code
+				);
+			}
 		);
 	}
 
@@ -412,8 +425,14 @@ final class ContactForm {
 			wp_enqueue_style( FrontendAssets::STYLE_HANDLE );
 		}
 
-		$height = isset( $atts['height'] ) && is_numeric( $atts['height'] ) && (int) $atts['height'] >= 320 ? (int) $atts['height'] : 640;
-		$url    = $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/contact/' . rawurlencode( $form_slug ) . '?embed=1';
+		$height          = isset( $atts['height'] ) && is_numeric( $atts['height'] ) && (int) $atts['height'] >= 320 ? (int) $atts['height'] : 640;
+		$explicit_locale = isset( $atts['locale'] ) && is_string( $atts['locale'] ) ? $atts['locale'] : '';
+		$lang            = LocaleManager::two_letter_code( $explicit_locale );
+		$query_args      = array( 'embed' => '1' );
+		if ( '' !== $lang && in_array( $lang, LocaleManager::SUPPORTED_TWO_LETTER_CODES, true ) ) {
+			$query_args['lang'] = $lang;
+		}
+		$url = $this->api_base_url . '/o/' . rawurlencode( $public_slug ) . '/contact/' . rawurlencode( $form_slug ) . '?' . http_build_query( $query_args, '', '&', PHP_QUERY_RFC3986 );
 
 		return sprintf(
 			'<iframe class="xalantis-embed-frame" title="%1$s" src="%2$s" height="%3$d" loading="lazy"></iframe>',
@@ -467,6 +486,7 @@ final class ContactForm {
 				'stage_uuid'         => $input['xalantis_stage_uuid'] ?? ( $input['stage_uuid'] ?? '' ),
 				'topic_uuid'         => $input['xalantis_topic_uuid'] ?? ( $input['topic_uuid'] ?? '' ),
 				'newsletter_consent' => ! empty( $input['xalantis_newsletter_optin'] ) || ! empty( $input['newsletter_optin'] ),
+				'locale'             => isset( $input['xalantis_locale'] ) && is_string( $input['xalantis_locale'] ) ? $input['xalantis_locale'] : ( isset( $input['locale'] ) && is_string( $input['locale'] ) ? $input['locale'] : '' ),
 				'source_url'         => $source_url,
 				'attribution'        => is_array( $attr ) ? $attr : array(),
 			)

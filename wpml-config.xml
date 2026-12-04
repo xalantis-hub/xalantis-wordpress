@@ -1,0 +1,69 @@
+<wpml-config>
+	<admin-texts>
+		<key name="xalantis_settings">
+			<key name="livechat_label" />
+			<key name="wc_checkout_optin_label" />
+		</key>
+	</admin-texts>
+	<gutenberg-blocks>
+		<gutenberg-block type="xalantis/support-widget" translate="1">
+			<key name="title" />
+		</gutenberg-block>
+		<gutenberg-block type="xalantis/newsletter" translate="1">
+			<key name="button_label" />
+			<key name="consent_text" />
+		</gutenberg-block>
+		<gutenberg-block type="xalantis/contact-form" translate="1">
+			<key name="button_label" />
+		</gutenberg-block>
+		<gutenberg-block type="xalantis/form" translate="1">
+			<key name="title" />
+		</gutenberg-block>
+		<gutenberg-block type="xalantis/booking" translate="1">
+			<key name="button_label" />
+		</gutenberg-block>
+		<gutenberg-block type="xalantis/jobs" translate="0" />
+		<gutenberg-block type="xalantis/knowledge-base" translate="0" />
+		<gutenberg-block type="xalantis/status-badge" translate="0" />
+		<gutenberg-block type="xalantis/events" translate="0" />
+	</gutenberg-blocks>
+	<shortcodes>
+		<shortcode>
+			<tag>xalantis_support_widget</tag>
+			<attributes>
+				<attribute>title</attribute>
+			</attributes>
+		</shortcode>
+		<shortcode>
+			<tag>xalantis_livechat_button</tag>
+			<attributes>
+				<attribute>label</attribute>
+			</attributes>
+		</shortcode>
+		<shortcode>
+			<tag>xalantis_newsletter</tag>
+			<attributes>
+				<attribute>button_label</attribute>
+				<attribute>consent_text</attribute>
+			</attributes>
+		</shortcode>
+		<shortcode>
+			<tag>xalantis_contact_form</tag>
+			<attributes>
+				<attribute>button_label</attribute>
+			</attributes>
+		</shortcode>
+		<shortcode>
+			<tag>xalantis_form</tag>
+			<attributes>
+				<attribute>title</attribute>
+			</attributes>
+		</shortcode>
+		<shortcode>
+			<tag>xalantis_booking</tag>
+			<attributes>
+				<attribute>button_label</attribute>
+			</attributes>
+		</shortcode>
+	</shortcodes>
+</wpml-config>

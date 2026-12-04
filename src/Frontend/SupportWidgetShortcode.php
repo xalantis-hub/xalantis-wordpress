@@ -10,6 +10,7 @@ namespace Xalantis\WordPress\Frontend;
 use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -174,14 +175,9 @@ final class SupportWidgetShortcode {
 			return $atts['locale'];
 		}
 
-		if ( function_exists( 'get_locale' ) ) {
-			$site_locale = strtolower( trim( (string) get_locale() ) );
-			if ( '' !== $site_locale && 0 !== strpos( $site_locale, 'en' ) ) {
-				$short = substr( $site_locale, 0, 2 );
-				if ( 1 === preg_match( '/^[a-z]{2}\z/', $short ) ) {
-					return $short;
-				}
-			}
+		$short = LocaleManager::two_letter_code();
+		if ( '' !== $short && 'en' !== $short ) {
+			return $short;
 		}
 
 		return '';

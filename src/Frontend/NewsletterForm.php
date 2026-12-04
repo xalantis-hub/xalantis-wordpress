@@ -14,6 +14,7 @@ use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Http\ApiClient;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Support\ClientIpRateLimiter;
+use Xalantis\WordPress\Support\LocaleManager;
 use Xalantis\WordPress\Support\UrlNormalizer;
 
 defined( 'ABSPATH' ) || exit;
@@ -250,6 +251,10 @@ final class NewsletterForm {
 			<?php if ( '' !== $audience_uuid ) : ?>
 				<input type="hidden" name="xalantis_audience_uuid" value="<?php echo esc_attr( $audience_uuid ); ?>" />
 			<?php endif; ?>
+			<?php $active_locale = LocaleManager::current_locale(); ?>
+			<?php if ( '' !== $active_locale ) : ?>
+				<input type="hidden" name="xalantis_locale" value="<?php echo esc_attr( $active_locale ); ?>" />
+			<?php endif; ?>
 			<div style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden" aria-hidden="true">
 				<label for="<?php echo esc_attr( 'xalantis-newsletter-website' . $suffix ); ?>"><?php esc_html_e( 'Website', 'xalantis' ); ?></label>
 				<input type="text" id="<?php echo esc_attr( 'xalantis-newsletter-website' . $suffix ); ?>" name="<?php echo esc_attr( self::HONEYPOT_FIELD ); ?>" tabindex="-1" autocomplete="off" />
@@ -292,60 +297,69 @@ final class NewsletterForm {
 	 * @return WP_REST_Response
 	 */
 	public function handle_rest_submission( WP_REST_Request $request ): WP_REST_Response {
-		$json_params = $request->get_json_params();
-		$input       = array() !== $json_params ? $json_params : $request->get_body_params();
+		$json_params      = $request->get_json_params();
+		$input            = array() !== $json_params ? $json_params : $request->get_body_params();
+		$requested_locale = isset( $input['xalantis_locale'] ) && is_string( $input['xalantis_locale'] )
+			? $input['xalantis_locale']
+			: ( isset( $input['locale'] ) && is_string( $input['locale'] ) ? $input['locale'] : '' );
 
-		if ( ! empty( $input[ self::HONEYPOT_FIELD ] ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => true,
-					'status'  => self::STATUS_PENDING_CONFIRMATION,
-					'message' => $this->feedback_message( self::STATUS_PENDING_CONFIRMATION ),
-				),
-				200
-			);
-		}
+		return LocaleManager::with_locale(
+			$requested_locale,
+			function () use ( $input, $request, $requested_locale ): WP_REST_Response {
+				if ( ! empty( $input[ self::HONEYPOT_FIELD ] ) ) {
+					return new WP_REST_Response(
+						array(
+							'success' => true,
+							'status'  => self::STATUS_PENDING_CONFIRMATION,
+							'message' => $this->feedback_message( self::STATUS_PENDING_CONFIRMATION ),
+						),
+						200
+					);
+				}
 
-		if ( ! $this->rate_limiter->allow( 'newsletter', 8, 60 ) ) {
-			return new WP_REST_Response(
-				array(
-					'success' => false,
-					'status'  => self::STATUS_UNAVAILABLE,
-					'message' => $this->feedback_message( self::STATUS_UNAVAILABLE ),
-				),
-				429
-			);
-		}
+				if ( ! $this->rate_limiter->allow( 'newsletter', 8, 60 ) ) {
+					return new WP_REST_Response(
+						array(
+							'success' => false,
+							'status'  => self::STATUS_UNAVAILABLE,
+							'message' => $this->feedback_message( self::STATUS_UNAVAILABLE ),
+						),
+						429
+					);
+				}
 
-		$source_url = UrlNormalizer::absolute_local_url(
-			$input['source_url'] ?? $request->get_header( 'referer' ),
-			home_url( '/' )
-		);
+				$source_url = UrlNormalizer::absolute_local_url(
+					$input['source_url'] ?? $request->get_header( 'referer' ),
+					home_url( '/' )
+				);
 
-		$outcome = $this->process_subscription(
-			array(
-				'email'         => isset( $input['xalantis_email'] ) && is_string( $input['xalantis_email'] ) ? $input['xalantis_email'] : ( isset( $input['email'] ) && is_string( $input['email'] ) ? $input['email'] : '' ),
-				'consent'       => isset( $input['xalantis_consent'] ) ? (string) $input['xalantis_consent'] : ( ! empty( $input['consent'] ) ? '1' : '' ),
-				'consent_text'  => isset( $input['xalantis_consent_text'] ) && is_string( $input['xalantis_consent_text'] ) ? $input['xalantis_consent_text'] : '',
-				'first_name'    => isset( $input['xalantis_first_name'] ) && is_string( $input['xalantis_first_name'] ) ? $input['xalantis_first_name'] : '',
-				'last_name'     => isset( $input['xalantis_last_name'] ) && is_string( $input['xalantis_last_name'] ) ? $input['xalantis_last_name'] : '',
-				'topic_uuid'    => isset( $input['xalantis_topic_uuid'] ) && is_string( $input['xalantis_topic_uuid'] ) ? $input['xalantis_topic_uuid'] : '',
-				'audience_uuid' => isset( $input['xalantis_audience_uuid'] ) && is_string( $input['xalantis_audience_uuid'] ) ? $input['xalantis_audience_uuid'] : '',
-				'source_url'    => $source_url,
-			)
-		);
+				$outcome = $this->process_subscription(
+					array(
+						'email'         => isset( $input['xalantis_email'] ) && is_string( $input['xalantis_email'] ) ? $input['xalantis_email'] : ( isset( $input['email'] ) && is_string( $input['email'] ) ? $input['email'] : '' ),
+						'consent'       => isset( $input['xalantis_consent'] ) ? (string) $input['xalantis_consent'] : ( ! empty( $input['consent'] ) ? '1' : '' ),
+						'consent_text'  => isset( $input['xalantis_consent_text'] ) && is_string( $input['xalantis_consent_text'] ) ? $input['xalantis_consent_text'] : '',
+						'first_name'    => isset( $input['xalantis_first_name'] ) && is_string( $input['xalantis_first_name'] ) ? $input['xalantis_first_name'] : '',
+						'last_name'     => isset( $input['xalantis_last_name'] ) && is_string( $input['xalantis_last_name'] ) ? $input['xalantis_last_name'] : '',
+						'topic_uuid'    => isset( $input['xalantis_topic_uuid'] ) && is_string( $input['xalantis_topic_uuid'] ) ? $input['xalantis_topic_uuid'] : '',
+						'audience_uuid' => isset( $input['xalantis_audience_uuid'] ) && is_string( $input['xalantis_audience_uuid'] ) ? $input['xalantis_audience_uuid'] : '',
+						'locale'        => $requested_locale,
+						'source_url'    => $source_url,
+					)
+				);
 
-		$http_code = self::STATUS_PENDING_CONFIRMATION === $outcome
-			? 200
-			: ( self::STATUS_INVALID_INPUT === $outcome ? 422 : 503 );
+				$http_code = self::STATUS_PENDING_CONFIRMATION === $outcome
+					? 200
+					: ( self::STATUS_INVALID_INPUT === $outcome ? 422 : 503 );
 
-		return new WP_REST_Response(
-			array(
-				'success' => self::STATUS_PENDING_CONFIRMATION === $outcome,
-				'status'  => $outcome,
-				'message' => $this->feedback_message( $outcome ),
-			),
-			$http_code
+				return new WP_REST_Response(
+					array(
+						'success' => self::STATUS_PENDING_CONFIRMATION === $outcome,
+						'status'  => $outcome,
+						'message' => $this->feedback_message( $outcome ),
+					),
+					$http_code
+				);
+			}
 		);
 	}
 
@@ -382,6 +396,7 @@ final class NewsletterForm {
 				'last_name'     => $this->posted_string( 'xalantis_last_name' ),
 				'topic_uuid'    => $this->posted_string( 'xalantis_topic_uuid' ),
 				'audience_uuid' => $this->posted_string( 'xalantis_audience_uuid' ),
+				'locale'        => $this->posted_string( 'xalantis_locale' ),
 				'source_url'    => $this->return_url(),
 			)
 		);
@@ -414,16 +429,17 @@ final class NewsletterForm {
 			$consent_text = $this->default_consent_text();
 		}
 
-		$topic_uuid    = trim( sanitize_text_field( $data['topic_uuid'] ?? '' ) );
-		$audience_uuid = trim( sanitize_text_field( $data['audience_uuid'] ?? '' ) );
-		$first_name    = substr( trim( sanitize_text_field( $data['first_name'] ?? '' ) ), 0, 255 );
-		$last_name     = substr( trim( sanitize_text_field( $data['last_name'] ?? '' ) ), 0, 255 );
-		$source_url    = UrlNormalizer::absolute_local_url( $data['source_url'] ?? '', home_url( '/' ) );
+		$topic_uuid      = trim( sanitize_text_field( $data['topic_uuid'] ?? '' ) );
+		$audience_uuid   = trim( sanitize_text_field( $data['audience_uuid'] ?? '' ) );
+		$first_name      = substr( trim( sanitize_text_field( $data['first_name'] ?? '' ) ), 0, 255 );
+		$last_name       = substr( trim( sanitize_text_field( $data['last_name'] ?? '' ) ), 0, 255 );
+		$source_url      = UrlNormalizer::absolute_local_url( $data['source_url'] ?? '', home_url( '/' ) );
+		$resolved_locale = LocaleManager::current_locale( $data['locale'] ?? '' );
 
 		$payload = array(
 			'email'   => strtolower( $email ),
 			'source'  => 'wordpress',
-			'locale'  => substr( get_locale(), 0, 16 ),
+			'locale'  => substr( '' !== $resolved_locale ? $resolved_locale : ( function_exists( 'get_locale' ) ? (string) get_locale() : 'en_US' ), 0, 16 ),
 			'consent' => array(
 				'accepted'    => true,
 				'text'        => substr( $consent_text, 0, 2000 ),

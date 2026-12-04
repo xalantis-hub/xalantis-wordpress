@@ -87,6 +87,14 @@ final class FrontendAssets {
 				XALANTIS_PLUGIN_VERSION,
 				true
 			);
+
+			if ( function_exists( 'wp_set_script_translations' ) ) {
+				wp_set_script_translations(
+					self::BLOCKS_EDITOR_HANDLE,
+					'xalantis',
+					dirname( $this->plugin_file ) . '/languages'
+				);
+			}
 		}
 	}
 
@@ -134,6 +142,14 @@ final class FrontendAssets {
 			XALANTIS_PLUGIN_VERSION,
 			true
 		);
+
+		if ( function_exists( 'wp_set_script_translations' ) ) {
+			wp_set_script_translations(
+				self::BLOCKS_EDITOR_HANDLE,
+				'xalantis',
+				dirname( $this->plugin_file ) . '/languages'
+			);
+		}
 	}
 
 	/**

@@ -9,6 +9,7 @@ namespace Xalantis\WordPress\Frontend;
 
 use Xalantis\WordPress\Settings\ApiBaseUrlResolver;
 use Xalantis\WordPress\Settings\SiteSettings;
+use Xalantis\WordPress\Support\LocaleManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -120,7 +121,12 @@ final class XalantisFormEmbed {
 			? trim( $atts['title'] )
 			: __( 'Form', 'xalantis' );
 
-		$embed_url = $this->api_base_url . '/f/' . rawurlencode( $slug ) . '/embed';
+		$embed_url       = $this->api_base_url . '/f/' . rawurlencode( $slug ) . '/embed';
+		$explicit_locale = isset( $atts['locale'] ) && is_string( $atts['locale'] ) ? $atts['locale'] : '';
+		$lang            = LocaleManager::two_letter_code( $explicit_locale );
+		if ( '' !== $lang && in_array( $lang, LocaleManager::SUPPORTED_TWO_LETTER_CODES, true ) ) {
+			$embed_url .= '?' . http_build_query( array( 'lang' => $lang ), '', '&', PHP_QUERY_RFC3986 );
+		}
 
 		return sprintf(
 			'<iframe class="xalantis-embed-frame" title="%1$s" src="%2$s" height="%3$d" loading="lazy"></iframe>',
