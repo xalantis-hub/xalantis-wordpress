@@ -222,10 +222,6 @@ final class Plugin {
 	 * Hooked on plugins_loaded by boot(); not meant to be called directly.
 	 */
 	public function register_hooks(): void {
-		if ( function_exists( 'load_plugin_textdomain' ) ) {
-			load_plugin_textdomain( 'xalantis', false, dirname( plugin_basename( $this->plugin_file ) ) . '/languages' );
-		}
-
 		$api_client_provider = Closure::fromCallable( array( $this, 'api_client' ) );
 		$secret_store_getter = Closure::fromCallable( array( $this, 'credential_store' ) );
 		$base_url            = $this->api_base_url();

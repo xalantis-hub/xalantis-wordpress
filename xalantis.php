@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Xalantis
- * Plugin URI:        https://xalantis.com
- * Description:       Connect your WordPress & WooCommerce site to Xalantis: Live Chat, support widget, CRM forms, newsletter, bookings, jobs, FAQ and webhooks.
+ * Plugin URI:        https://xalantis.com/products/integrations/wordpress
+ * Description:       Connect your WordPress & WooCommerce site to Xalantis: Live Chat, support widget, CRM forms, Finance invoicing, bookings, jobs & FAQ.
  * Version:           0.2.0
  * Requires at least: 6.4
  * Requires PHP:      7.4

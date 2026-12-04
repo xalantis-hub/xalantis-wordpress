@@ -46,5 +46,10 @@ final class UrlNormalizerTest extends TestCase {
 			'https://www.acme.example/',
 			UrlNormalizer::absolute_local_url( '//evil.example/phish', 'https://www.acme.example/' )
 		);
+
+		self::assertSame(
+			'https://www.acme.example/',
+			UrlNormalizer::absolute_local_url( '', '/invalid-fallback' )
+		);
 	}
 }

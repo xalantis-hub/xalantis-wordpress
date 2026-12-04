@@ -4,6 +4,7 @@ namespace Xalantis\WordPress\Tests\Unit;
 
 use Brain\Monkey\Functions;
 use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Integrations\WooCommerceFinanceSyncService;
 use Xalantis\WordPress\Logging\SyncLogger;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Settings\CredentialStore;
@@ -42,7 +43,7 @@ final class UninstallTest extends TestCase {
 		);
 
 		$cleared_hooks = array();
-		Functions\when( 'wp_clear_scheduled_hook' )->alias(
+		Functions\when( 'wp_unschedule_hook' )->alias(
 			static function ( string $hook ) use ( &$cleared_hooks ): int {
 				$cleared_hooks[] = $hook;
 				return 1;
@@ -52,7 +53,14 @@ final class UninstallTest extends TestCase {
 		require dirname( __DIR__, 2 ) . '/uninstall.php';
 
 		self::assertSame( self::EXPECTED_OPTIONS, $deleted );
-		self::assertSame( array( ConnectionProbe::CRON_HOOK, RetryQueue::CRON_HOOK ), $cleared_hooks );
+		self::assertSame(
+			array(
+				ConnectionProbe::CRON_HOOK,
+				RetryQueue::CRON_HOOK,
+				WooCommerceFinanceSyncService::RETRY_ORDER_CRON_HOOK,
+			),
+			$cleared_hooks
+		);
 	}
 
 	public function test_uninstall_paginates_and_deletes_blog_options_on_multisite(): void {

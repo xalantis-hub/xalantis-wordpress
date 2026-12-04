@@ -8,6 +8,7 @@
  */
 
 use Xalantis\WordPress\Connection\ConnectionProbe;
+use Xalantis\WordPress\Integrations\WooCommerceFinanceSyncService;
 use Xalantis\WordPress\Logging\SyncLogger;
 use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Settings\CredentialStore;
@@ -31,6 +32,7 @@ $xalantis_option_names = array(
 $xalantis_cron_hooks = array(
 	ConnectionProbe::CRON_HOOK,
 	RetryQueue::CRON_HOOK,
+	WooCommerceFinanceSyncService::RETRY_ORDER_CRON_HOOK,
 );
 
 if ( is_multisite() ) {
@@ -57,7 +59,11 @@ if ( is_multisite() ) {
 			if ( function_exists( 'switch_to_blog' ) && function_exists( 'restore_current_blog' ) ) {
 				switch_to_blog( $xalantis_blog_id );
 
-				if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+				if ( function_exists( 'wp_unschedule_hook' ) ) {
+					foreach ( $xalantis_cron_hooks as $xalantis_cron_hook ) {
+						wp_unschedule_hook( $xalantis_cron_hook );
+					}
+				} elseif ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 					foreach ( $xalantis_cron_hooks as $xalantis_cron_hook ) {
 						wp_clear_scheduled_hook( $xalantis_cron_hook );
 					}
@@ -76,7 +82,11 @@ if ( is_multisite() ) {
 		delete_option( $xalantis_option_name );
 	}
 
-	if ( function_exists( 'wp_clear_scheduled_hook' ) ) {
+	if ( function_exists( 'wp_unschedule_hook' ) ) {
+		foreach ( $xalantis_cron_hooks as $xalantis_cron_hook ) {
+			wp_unschedule_hook( $xalantis_cron_hook );
+		}
+	} elseif ( function_exists( 'wp_clear_scheduled_hook' ) ) {
 		foreach ( $xalantis_cron_hooks as $xalantis_cron_hook ) {
 			wp_clear_scheduled_hook( $xalantis_cron_hook );
 		}

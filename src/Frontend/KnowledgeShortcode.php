@@ -226,10 +226,9 @@ final class KnowledgeShortcode {
 		</div>
 		<?php
 		if ( $emit_schema ) {
-			$faq_ld = $this->build_faq_json_ld( $articles );
-			if ( '' !== $faq_ld ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded with JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT.
-				echo '<script type="application/ld+json">' . $faq_ld . '</script>';
+			$faq_schema = $this->build_faq_schema_data( $articles );
+			if ( null !== $faq_schema ) {
+				echo '<script type="application/ld+json">' . wp_json_encode( $faq_schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>';
 			}
 		}
 
@@ -353,11 +352,12 @@ final class KnowledgeShortcode {
 	}
 
 	/**
-	 * Builds Schema.org FAQPage JSON-LD markup.
+	 * Builds Schema.org FAQPage JSON-LD structure.
 	 *
 	 * @param array<int, array{title: string, excerpt: string, url: string}> $articles Normalized articles.
+	 * @return array<string, mixed>|null
 	 */
-	private function build_faq_json_ld( array $articles ): string {
+	private function build_faq_schema_data( array $articles ): ?array {
 		$entities = array();
 
 		foreach ( $articles as $article ) {
@@ -376,18 +376,13 @@ final class KnowledgeShortcode {
 		}
 
 		if ( array() === $entities ) {
-			return '';
+			return null;
 		}
 
-		$encoded = wp_json_encode(
-			array(
-				'@context'   => 'https://schema.org',
-				'@type'      => 'FAQPage',
-				'mainEntity' => $entities,
-			),
-			JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		return array(
+			'@context'   => 'https://schema.org',
+			'@type'      => 'FAQPage',
+			'mainEntity' => $entities,
 		);
-
-		return is_string( $encoded ) ? $encoded : '';
 	}
 }

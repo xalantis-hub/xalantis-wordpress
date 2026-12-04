@@ -120,6 +120,18 @@ final class UrlNormalizer {
 			}
 		}
 
-		return 'https://localhost/';
+		if ( function_exists( 'home_url' ) ) {
+			$home       = home_url( '/' );
+			$home_parts = wp_parse_url( $home );
+
+			if ( is_array( $home_parts ) && ! empty( $home_parts['scheme'] ) && ! empty( $home_parts['host'] ) ) {
+				$home_scheme = strtolower( (string) $home_parts['scheme'] );
+				if ( 'http' === $home_scheme || 'https' === $home_scheme ) {
+					return $home;
+				}
+			}
+		}
+
+		return 'https://example.invalid/';
 	}
 }

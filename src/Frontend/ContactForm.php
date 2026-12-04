@@ -378,10 +378,9 @@ final class ContactForm {
 		}
 
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized below.
-		$nonce       = isset( $_POST[ self::NONCE_NAME ] ) && is_string( $_POST[ self::NONCE_NAME ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::NONCE_NAME ] ) ) : '';
-		$nonce_valid = '' !== $nonce && false !== wp_verify_nonce( $nonce, self::SUBMIT_ACTION );
+		$nonce = isset( $_POST[ self::NONCE_NAME ] ) && is_string( $_POST[ self::NONCE_NAME ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::NONCE_NAME ] ) ) : '';
 
-		if ( ! $nonce_valid && ! $this->rate_limiter->allow( 'contact_fallback', 4, 60 ) ) {
+		if ( ( '' === $nonce || false === wp_verify_nonce( $nonce, self::SUBMIT_ACTION ) ) && ! $this->rate_limiter->allow( 'contact_fallback', 4, 60 ) ) {
 			$this->redirect_with_status( self::STATUS_INVALID );
 			return;
 		}

@@ -358,12 +358,11 @@ final class NewsletterForm {
 			return;
 		}
 
-		$nonce       = $this->posted_string( self::NONCE_NAME );
-		$nonce_valid = '' !== $nonce && false !== wp_verify_nonce( $nonce, self::SUBMIT_ACTION );
+		$nonce = $this->posted_string( self::NONCE_NAME );
 
 		// On cached pages (>24h), WordPress nonces expire for anonymous visitors.
 		// Fall back to strict local-origin + IP rate-limit protection instead of dropping valid sign-ups.
-		if ( ! $nonce_valid ) {
+		if ( '' === $nonce || false === wp_verify_nonce( $nonce, self::SUBMIT_ACTION ) ) {
 			$http_referer = isset( $_SERVER['HTTP_REFERER'] ) && is_string( $_SERVER['HTTP_REFERER'] )
 				? sanitize_text_field( wp_unslash( $_SERVER['HTTP_REFERER'] ) )
 				: '';

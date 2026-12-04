@@ -179,11 +179,8 @@ final class JobsShortcode {
 		</div>
 		<?php
 		if ( $emit_ld ) {
-			$json_ld = $this->build_schema_json_ld( $feed['organization_name'], $jobs );
-			if ( '' !== $json_ld ) {
-				// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- JSON-encoded with JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT.
-				echo '<script type="application/ld+json">' . $json_ld . '</script>';
-			}
+			$schema = $this->build_schema_data( $feed['organization_name'], $jobs );
+			echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT ) . '</script>';
 		}
 
 		return (string) ob_get_clean();
@@ -265,12 +262,13 @@ final class JobsShortcode {
 	}
 
 	/**
-	 * Builds Schema.org JobPosting JSON-LD graph for search engine indexing.
+	 * Builds Schema.org JobPosting JSON-LD graph data for search engine indexing.
 	 *
 	 * @param string                            $organization_name Hiring organisation name.
 	 * @param array<int, array<string, string>> $jobs              Normalized job list.
+	 * @return array<string, mixed>
 	 */
-	private function build_schema_json_ld( string $organization_name, array $jobs ): string {
+	private function build_schema_data( string $organization_name, array $jobs ): array {
 		$graph = array();
 
 		foreach ( $jobs as $job ) {
@@ -308,14 +306,9 @@ final class JobsShortcode {
 			$graph[] = $node;
 		}
 
-		$encoded = wp_json_encode(
-			array(
-				'@context' => 'https://schema.org',
-				'@graph'   => $graph,
-			),
-			JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
+		return array(
+			'@context' => 'https://schema.org',
+			'@graph'   => $graph,
 		);
-
-		return is_string( $encoded ) ? $encoded : '';
 	}
 }
