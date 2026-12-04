@@ -20,6 +20,12 @@ msgstr ""
 msgid "API key status"
 msgstr ""
 
+msgid "About"
+msgstr ""
+
+msgid "About & Contact"
+msgstr ""
+
 msgid "Accounting documents"
 msgstr ""
 
@@ -53,6 +59,9 @@ msgstr ""
 msgid "Automatically identify logged-in WordPress & WooCommerce users"
 msgstr ""
 
+msgid "Automatically issue compliant invoices, record card / Mobile Money / SEPA / cash payments and generate credit notes on partial or full WooCommerce refunds with zero centime drift."
+msgstr ""
+
 msgid "Automatically issue invoices, record payments and generate credit notes on WooCommerce refunds"
 msgstr ""
 
@@ -68,10 +77,16 @@ msgstr ""
 msgid "Book an appointment"
 msgstr ""
 
+msgid "Bookings, Careers & Events"
+msgstr ""
+
 msgid "Bottom left"
 msgstr ""
 
 msgid "Bottom right"
+msgstr ""
+
+msgid "Browse guides, tutorials and answers to common questions across every Xalantis workspace module."
 msgstr ""
 
 msgid "CRM Contact + Service Desk Ticket"
@@ -83,10 +98,16 @@ msgstr ""
 msgid "CRM Pipeline & Stage UUIDs (optional)"
 msgstr ""
 
+msgid "CRM, Forms & UTM Attribution"
+msgstr ""
+
 msgid "Cached Xalantis content has been purged."
 msgstr ""
 
 msgid "Calendar Booking / CRM Meeting"
+msgstr ""
+
+msgid "Capture contacts, companies, deals and double opt-in newsletter sign-ups from native blocks or Contact Form 7, WPForms, Elementor, Gravity Forms and Fluent Forms."
 msgstr ""
 
 msgid "Capture utm_source, utm_medium, utm_campaign, gclid and fbclid in a cache-safe first-party cookie"
@@ -116,6 +137,12 @@ msgstr ""
 msgid "Company (optional)"
 msgstr ""
 
+msgid "Compare plans"
+msgstr ""
+
+msgid "Compare the free Startup plan with Pro and Enterprise tiers, or apply to the Xalantis Startups & Incubators program."
+msgstr ""
+
 msgid "Connect an API key (Pro/Enterprise) or enter your Live Chat token / Public Hub slug (Startup)."
 msgstr ""
 
@@ -128,10 +155,25 @@ msgstr ""
 msgid "Contact & CRM leads"
 msgstr ""
 
+msgid "Contact & Support"
+msgstr ""
+
 msgid "Contact & Ticket Form"
 msgstr ""
 
+msgid "Contact Sales & Customer Support"
+msgstr ""
+
+msgid "Contact Xalantis"
+msgstr ""
+
+msgid "Contact our team"
+msgstr ""
+
 msgid "Contact us"
+msgstr ""
+
+msgid "Contact us / Request a demo"
 msgstr ""
 
 msgid "Cookie consent (GDPR)"
@@ -161,13 +203,22 @@ msgstr ""
 msgid "Describe your issue regarding order #%s"
 msgstr ""
 
+msgid "Developed by Wazmine, Xalantis unifies your CRM, Invoicing & Treasury (Finance), Omnichannel Service Desk, Esli AI Copilot, Forms, Bookings, HR & Recruitment, Projects and Automations in one sovereign workspace — seamlessly connected to your WordPress site and WooCommerce store."
+msgstr ""
+
 msgid "Discount applied: -%1$s %2$s"
+msgstr ""
+
+msgid "Discover Xalantis (xalantis.com)"
 msgstr ""
 
 msgid "Display a double opt-in newsletter checkbox on checkout"
 msgstr ""
 
 msgid "Display the floating Live Chat launcher on public pages"
+msgstr ""
+
+msgid "Documentation"
 msgstr ""
 
 msgid "Does not expire"
@@ -177,6 +228,9 @@ msgid "Effective Public Hub slug"
 msgstr ""
 
 msgid "Email address"
+msgstr ""
+
+msgid "Embed your Service Desk chat launcher across WordPress, automatically authenticate logged-in members and WooCommerce buyers via HMAC, and answer visitors 24/7 with Esli AI."
 msgstr ""
 
 msgid "Embeds your real-time Xalantis Service Desk & Esli AI chat launcher across your WordPress site. Works on all plans, including Startup."
@@ -207,6 +261,9 @@ msgid "Expired"
 msgstr ""
 
 msgid "Expires soon"
+msgstr ""
+
+msgid "Explore all Xalantis modules (CRM, Finance, Service Desk, HR, Projects, Contracts, Automations) and create your organisation."
 msgstr ""
 
 msgid "Fallback Finance payment method"
@@ -251,6 +308,12 @@ msgstr ""
 msgid "HTTP"
 msgstr ""
 
+msgid "Help Center"
+msgstr ""
+
+msgid "Help Center & Knowledge Base"
+msgstr ""
+
 msgid "I agree to receive newsletter emails and understand that I can unsubscribe at any time."
 msgstr ""
 
@@ -267,6 +330,9 @@ msgid "In Xalantis, open Settings, Developers, API keys, then create a key that 
 msgstr ""
 
 msgid "Inbound Webhooks (Real-Time Cache Invalidation)"
+msgstr ""
+
+msgid "Inspect API v1 scopes, idempotency guarantees, HMAC webhook signatures and SDK resources."
 msgstr ""
 
 msgid "Invoice reference"
@@ -293,7 +359,13 @@ msgstr ""
 msgid "Launcher style & position"
 msgstr ""
 
+msgid "Learn more about this plugin →"
+msgstr ""
+
 msgid "Leave blank to use your organisation’s default treasury account in Xalantis Finance."
+msgstr ""
+
+msgid "Let customers open order-linked SAV tickets from My Account > Orders and publish a searchable Knowledge Base enriched with Schema.org/FAQPage structured data."
 msgstr ""
 
 msgid "Live Chat"
@@ -318,6 +390,9 @@ msgid "Mobile Money (Wave, Orange, MTN, Moov…)"
 msgstr ""
 
 msgid "My Account SAV tickets"
+msgstr ""
+
+msgid "Need a personalised walkthrough, migration assistance or technical help? Reach out directly to the Xalantis team."
 msgstr ""
 
 msgid "Need help with this order?"
@@ -348,6 +423,18 @@ msgid "None"
 msgstr ""
 
 msgid "Not enabled yet. In Xalantis, publish your Public Hub Support surface and add %s to its allowed HTTPS origins."
+msgstr ""
+
+msgid "Official Links, Documentation & Contact"
+msgstr ""
+
+msgid "Official Xalantis Website"
+msgstr ""
+
+msgid "Official Xalantis links"
+msgstr ""
+
+msgid "Official website"
 msgstr ""
 
 msgid "On the free Startup plan (without API keys), enter your Public Hub slug (from /o/{slug}) to enable the Support Widget, Status Badge, Job Openings, Calendar Bookings and Events."
@@ -407,6 +494,12 @@ msgstr ""
 msgid "Pill with label"
 msgstr ""
 
+msgid "Plans & free Startup tier"
+msgstr ""
+
+msgid "Plans, Pricing & Startup Program"
+msgstr ""
+
 msgid "Please enter a valid email address and accept the consent checkbox."
 msgstr ""
 
@@ -431,6 +524,9 @@ msgstr ""
 msgid "Public embed available via %s; add forms:read to unlock API metadata."
 msgstr ""
 
+msgid "Publish your Calendar meeting links (inline or modal), job openings (Schema.org/JobPosting), dynamic Xalantis Forms and prospect events with 9 Gutenberg blocks."
+msgstr ""
+
 msgid "Purge cached transients"
 msgstr ""
 
@@ -440,7 +536,13 @@ msgstr ""
 msgid "Queued submissions were processed."
 msgstr ""
 
+msgid "REST API & Developer Portal"
+msgstr ""
+
 msgid "Read full article"
+msgstr ""
+
+msgid "Read the WordPress guide"
 msgstr ""
 
 msgid "Ready"
@@ -465,6 +567,9 @@ msgid "Ready with %s or by pasting a /f/{slug} URL in Gutenberg."
 msgstr ""
 
 msgid "Ready with %s, form bridges and WooCommerce sync."
+msgstr ""
+
+msgid "Real-Time Live Chat & Esli AI"
 msgstr ""
 
 msgid "Recent Synchronisation Log"
@@ -551,6 +656,9 @@ msgstr ""
 msgid "Service Desk tickets"
 msgstr ""
 
+msgid "Service Desk, SAV & SEO FAQ"
+msgstr ""
+
 msgid "Service Status Badge"
 msgstr ""
 
@@ -575,7 +683,16 @@ msgstr ""
 msgid "Standard gateways (Stripe, PayPal, Wave, Orange Money, COD, BACS, Cheque) are mapped automatically; this fallback applies to custom gateways."
 msgstr ""
 
+msgid "Start for free on the Startup plan using your Public Hub slug and Live Chat token without an API key, or connect a scoped API key on Pro & Enterprise plans."
+msgstr ""
+
+msgid "Startup Free Tier & Pro API"
+msgstr ""
+
 msgid "Status"
+msgstr ""
+
+msgid "Step-by-step setup documentation for Gutenberg blocks, Live Chat HMAC, form bridges, WooCommerce Finance and webhooks."
 msgstr ""
 
 msgid "Subject"
@@ -677,6 +794,9 @@ msgstr ""
 msgid "Unknown"
 msgstr ""
 
+msgid "Visit xalantis.com"
+msgstr ""
+
 msgid "Webhook signing secret"
 msgstr ""
 
@@ -690,6 +810,12 @@ msgid "Website Token"
 msgstr ""
 
 msgid "Website inquiry"
+msgstr ""
+
+msgid "What Xalantis brings to WordPress & WooCommerce"
+msgstr ""
+
+msgid "What is Xalantis?"
 msgstr ""
 
 msgid "When you submit a contact request, support ticket, newsletter subscription or use the Live Chat widget on this site, the information you provide (such as your name, email address and message) is securely transmitted to our Xalantis workspace so our team can respond to your request or confirm your subscription."
@@ -713,6 +839,9 @@ msgstr ""
 msgid "WooCommerce refund #%1$d on order #%2$s"
 msgstr ""
 
+msgid "WordPress & WooCommerce Guide"
+msgstr ""
+
 msgid "Xalantis"
 msgstr ""
 
@@ -723,6 +852,9 @@ msgid "Xalantis Finance (Invoices, Payments & Refunds)"
 msgstr ""
 
 msgid "Xalantis Finance (WooCommerce)"
+msgstr ""
+
+msgid "Xalantis Finance for WooCommerce"
 msgstr ""
 
 msgid "Xalantis Form Embed"
@@ -755,6 +887,9 @@ msgstr ""
 msgid "Xalantis is not configured yet"
 msgstr ""
 
+msgid "Xalantis is the all-in-one business platform for SMEs and growing teams: CRM & Sales, Finance (Invoicing, Treasury & Credit Notes), Omnichannel Service Desk & Esli AI Live Chat, Forms, Calendar Bookings, HR & Recruitment and Automations on unified data."
+msgstr ""
+
 msgid "Xalantis rejected this API key (invalid, expired, or inactive organisation). Check the key in Xalantis."
 msgstr ""
 
@@ -762,6 +897,9 @@ msgid "Xalantis retry queue has pending items"
 msgstr ""
 
 msgid "Xalantis sections"
+msgstr ""
+
+msgid "Xalantis — The All-in-One Operating System for Modern Businesses"
 msgstr ""
 
 msgid "Yes"

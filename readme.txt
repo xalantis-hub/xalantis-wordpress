@@ -31,7 +31,7 @@ This official plugin connects your WordPress and WooCommerce site to your Xalant
   * Service Status Badge (`[xalantis_status_badge]` / `xalantis/status-badge`)
   * Prospect Events (`[xalantis_events]` / `xalantis/events`)
 * **Third-party form bridges & UTM attribution**: zero-code sync from **Contact Form 7**, **WPForms**, **Elementor Pro Forms**, **Gravity Forms** and **Fluent Forms** to Xalantis CRM & Service Desk, enriched with first-party `utm_*` / `gclid` / `fbclid` attribution.
-* **WooCommerce (HPOS-compatible)**: customer/company & paid order Deal sync to CRM, checkout double opt-in newsletter checkbox, contextual SAV ticket form inside *My Account > Orders*, Live Chat customer attributes and Xalantis Automation webhook triggers.
+* **WooCommerce (HPOS-compatible)**: customer/company & paid order Deal sync to CRM, Xalantis Finance invoicing, payment recording (card, Mobile Money, SEPA wire, cash, cheque) & refund credit notes, checkout double opt-in newsletter checkbox, contextual SAV ticket form & accounting summary inside *My Account > Orders*, Live Chat customer attributes and Xalantis Automation webhook triggers.
 * **Resilient architecture**: libsodium encryption at rest, async WP-Cron retry queue with exponential backoff (`429`/`5xx`/network errors), signed inbound webhooks (`POST /wp-json/xalantis/v1/webhooks` supporting HMAC v2 & v1), Site Health checks, GDPR personal data exporter/eraser, WP-CLI commands (`wp xalantis status|probe|retry|flush-cache`) and full French (`fr_FR`) localisation.
 
 == Installation ==

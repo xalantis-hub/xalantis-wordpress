@@ -79,6 +79,28 @@ final class AdminTabsRenderer {
 	}
 
 	/**
+	 * Renders a welcoming overview banner on the Connection tab when the site is not connected yet.
+	 *
+	 * @param string $about_url Admin URL of the About & Contact tab.
+	 */
+	public function render_welcome_banner( string $about_url ): void {
+		?>
+		<div class="xalantis-admin-card xalantis-welcome-card">
+			<h2><?php esc_html_e( 'What is Xalantis?', 'xalantis' ); ?></h2>
+			<p>
+				<?php esc_html_e( 'Xalantis is the all-in-one business platform for SMEs and growing teams: CRM & Sales, Finance (Invoicing, Treasury & Credit Notes), Omnichannel Service Desk & Esli AI Live Chat, Forms, Calendar Bookings, HR & Recruitment and Automations on unified data.', 'xalantis' ); ?>
+			</p>
+			<div class="xalantis-admin-actions-row">
+				<a href="<?php echo esc_url( SettingsPage::WEBSITE_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary"><?php esc_html_e( 'Discover Xalantis (xalantis.com)', 'xalantis' ); ?> ↗</a>
+				<a href="<?php echo esc_url( SettingsPage::PRICING_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Plans & free Startup tier', 'xalantis' ); ?> ↗</a>
+				<a href="<?php echo esc_url( SettingsPage::CONTACT_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Contact our team', 'xalantis' ); ?> ↗</a>
+				<a href="<?php echo esc_url( $about_url ); ?>" class="button button-link"><?php esc_html_e( 'Learn more about this plugin →', 'xalantis' ); ?></a>
+			</div>
+		</div>
+		<?php
+	}
+
+	/**
 	 * Renders the Startup Public Hub Slug form inside the Connection tab.
 	 */
 	public function render_public_slug_card(): void {
@@ -128,6 +150,9 @@ final class AdminTabsRenderer {
 				break;
 			case 'diagnostics':
 				$this->render_diagnostics_tab();
+				break;
+			case 'about':
+				$this->render_about_tab();
 				break;
 		}
 	}
@@ -498,6 +523,120 @@ final class AdminTabsRenderer {
 					</tbody>
 				</table>
 			<?php endif; ?>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the About Xalantis, Getting Started & Official Contact / Support tab.
+	 */
+	private function render_about_tab(): void {
+		$pillars = array(
+			array(
+				__( 'Real-Time Live Chat & Esli AI', 'xalantis' ),
+				__( 'Embed your Service Desk chat launcher across WordPress, automatically authenticate logged-in members and WooCommerce buyers via HMAC, and answer visitors 24/7 with Esli AI.', 'xalantis' ),
+			),
+			array(
+				__( 'CRM, Forms & UTM Attribution', 'xalantis' ),
+				__( 'Capture contacts, companies, deals and double opt-in newsletter sign-ups from native blocks or Contact Form 7, WPForms, Elementor, Gravity Forms and Fluent Forms.', 'xalantis' ),
+			),
+			array(
+				__( 'Xalantis Finance for WooCommerce', 'xalantis' ),
+				__( 'Automatically issue compliant invoices, record card / Mobile Money / SEPA / cash payments and generate credit notes on partial or full WooCommerce refunds with zero centime drift.', 'xalantis' ),
+			),
+			array(
+				__( 'Service Desk, SAV & SEO FAQ', 'xalantis' ),
+				__( 'Let customers open order-linked SAV tickets from My Account > Orders and publish a searchable Knowledge Base enriched with Schema.org/FAQPage structured data.', 'xalantis' ),
+			),
+			array(
+				__( 'Bookings, Careers & Events', 'xalantis' ),
+				__( 'Publish your Calendar meeting links (inline or modal), job openings (Schema.org/JobPosting), dynamic Xalantis Forms and prospect events with 9 Gutenberg blocks.', 'xalantis' ),
+			),
+			array(
+				__( 'Startup Free Tier & Pro API', 'xalantis' ),
+				__( 'Start for free on the Startup plan using your Public Hub slug and Live Chat token without an API key, or connect a scoped API key on Pro & Enterprise plans.', 'xalantis' ),
+			),
+		);
+
+		$resources = array(
+			array(
+				__( 'Official Xalantis Website', 'xalantis' ),
+				__( 'Explore all Xalantis modules (CRM, Finance, Service Desk, HR, Projects, Contracts, Automations) and create your organisation.', 'xalantis' ),
+				SettingsPage::WEBSITE_URL,
+				'xalantis.com',
+			),
+			array(
+				__( 'WordPress & WooCommerce Guide', 'xalantis' ),
+				__( 'Step-by-step setup documentation for Gutenberg blocks, Live Chat HMAC, form bridges, WooCommerce Finance and webhooks.', 'xalantis' ),
+				SettingsPage::DOCS_URL,
+				'xalantis.com/products/integrations/wordpress',
+			),
+			array(
+				__( 'Contact Sales & Customer Support', 'xalantis' ),
+				__( 'Need a personalised walkthrough, migration assistance or technical help? Reach out directly to the Xalantis team.', 'xalantis' ),
+				SettingsPage::CONTACT_URL,
+				'xalantis.com/contact',
+			),
+			array(
+				__( 'Help Center & Knowledge Base', 'xalantis' ),
+				__( 'Browse guides, tutorials and answers to common questions across every Xalantis workspace module.', 'xalantis' ),
+				SettingsPage::HELP_URL,
+				'xalantis.com/help',
+			),
+			array(
+				__( 'Plans, Pricing & Startup Program', 'xalantis' ),
+				__( 'Compare the free Startup plan with Pro and Enterprise tiers, or apply to the Xalantis Startups & Incubators program.', 'xalantis' ),
+				SettingsPage::PRICING_URL,
+				'xalantis.com/pricing',
+			),
+			array(
+				__( 'REST API & Developer Portal', 'xalantis' ),
+				__( 'Inspect API v1 scopes, idempotency guarantees, HMAC webhook signatures and SDK resources.', 'xalantis' ),
+				SettingsPage::DEVELOPERS_URL,
+				'xalantis.com/developers',
+			),
+		);
+		?>
+		<div class="xalantis-admin-card xalantis-about-hero">
+			<h2><?php esc_html_e( 'Xalantis — The All-in-One Operating System for Modern Businesses', 'xalantis' ); ?></h2>
+			<p class="xalantis-about-lead">
+				<?php esc_html_e( 'Developed by Wazmine, Xalantis unifies your CRM, Invoicing & Treasury (Finance), Omnichannel Service Desk, Esli AI Copilot, Forms, Bookings, HR & Recruitment, Projects and Automations in one sovereign workspace — seamlessly connected to your WordPress site and WooCommerce store.', 'xalantis' ); ?>
+			</p>
+			<div class="xalantis-admin-actions-row">
+				<a href="<?php echo esc_url( SettingsPage::WEBSITE_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-primary"><?php esc_html_e( 'Visit xalantis.com', 'xalantis' ); ?> ↗</a>
+				<a href="<?php echo esc_url( SettingsPage::CONTACT_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Contact us / Request a demo', 'xalantis' ); ?> ↗</a>
+				<a href="<?php echo esc_url( SettingsPage::DOCS_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Read the WordPress guide', 'xalantis' ); ?> ↗</a>
+				<a href="<?php echo esc_url( SettingsPage::PRICING_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Compare plans', 'xalantis' ); ?> ↗</a>
+			</div>
+		</div>
+
+		<div class="xalantis-admin-card">
+			<h2><?php esc_html_e( 'What Xalantis brings to WordPress & WooCommerce', 'xalantis' ); ?></h2>
+			<div class="xalantis-code-grid">
+				<?php foreach ( $pillars as $pillar ) : ?>
+					<div class="xalantis-code-box">
+						<h3><?php echo esc_html( $pillar[0] ); ?></h3>
+						<p class="description"><?php echo esc_html( $pillar[1] ); ?></p>
+					</div>
+				<?php endforeach; ?>
+			</div>
+		</div>
+
+		<div class="xalantis-admin-card">
+			<h2><?php esc_html_e( 'Official Links, Documentation & Contact', 'xalantis' ); ?></h2>
+			<div class="xalantis-code-grid">
+				<?php foreach ( $resources as $res ) : ?>
+					<div class="xalantis-code-box xalantis-resource-box">
+						<h3>
+							<a href="<?php echo esc_url( $res[2] ); ?>" target="_blank" rel="noopener noreferrer">
+								<?php echo esc_html( $res[0] ); ?> ↗
+							</a>
+						</h3>
+						<p class="description"><?php echo esc_html( $res[1] ); ?></p>
+						<code><?php echo esc_html( $res[3] ); ?></code>
+					</div>
+				<?php endforeach; ?>
+			</div>
 		</div>
 		<?php
 	}

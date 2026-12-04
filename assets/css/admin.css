@@ -7,10 +7,73 @@
 
 .xalantis-admin-header {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	justify-content: space-between;
 	gap: 16px;
-	margin: 16px 0;
+	margin: 16px 0 8px;
+}
+
+.xalantis-admin-brand {
+	display: inline-flex;
+	align-items: center;
+	gap: 10px;
+	margin: 0;
+	padding: 0;
+}
+
+.xalantis-version-pill {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 999px;
+	background: #eef2ff;
+	color: #3730a3;
+	font-size: 12px;
+	font-weight: 600;
+	line-height: 1.5;
+}
+
+.xalantis-header-links {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 16px;
+}
+
+.xalantis-header-links a:not(.button) {
+	color: #1d4ed8;
+	font-size: 13px;
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.xalantis-header-links a:not(.button):hover {
+	text-decoration: underline;
+}
+
+.xalantis-welcome-card,
+.xalantis-about-hero {
+	border-left: 4px solid #1d4ed8;
+}
+
+.xalantis-about-lead {
+	max-width: 820px;
+	font-size: 14px;
+	line-height: 1.65;
+	color: #3c434a;
+}
+
+.xalantis-resource-box h3 a {
+	color: #1d4ed8;
+	text-decoration: none;
+}
+
+.xalantis-resource-box h3 a:hover {
+	text-decoration: underline;
+}
+
+.xalantis-resource-box p.description {
+	margin: 0 0 8px;
 }
 
 .xalantis-admin-card {

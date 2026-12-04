@@ -27,6 +27,20 @@ final class SettingsPage {
 
 	public const PAGE_SLUG = 'xalantis';
 
+	public const WEBSITE_URL = 'https://xalantis.com';
+
+	public const DOCS_URL = 'https://xalantis.com/products/integrations/wordpress';
+
+	public const PRICING_URL = 'https://xalantis.com/pricing';
+
+	public const HELP_URL = 'https://xalantis.com/help';
+
+	public const DEVELOPERS_URL = 'https://xalantis.com/developers';
+
+	public const CONTACT_URL = 'https://xalantis.com/contact';
+
+	public const STARTUPS_URL = 'https://xalantis.com/startups';
+
 	private const REQUIRED_CAPABILITY = 'manage_options';
 
 	private const SAVE_ACTION = 'xalantis_save_api_key';
@@ -145,6 +159,7 @@ final class SettingsPage {
 		add_action( 'admin_post_' . self::DELETE_ACTION, array( $this, 'handle_delete' ) );
 		add_action( 'admin_post_' . self::TEST_CONNECTION_ACTION, array( $this, 'handle_test_connection' ) );
 		add_filter( 'plugin_action_links_' . $this->plugin_basename, array( $this, 'add_settings_link' ) );
+		add_filter( 'plugin_row_meta', array( $this, 'add_plugin_row_meta' ), 10, 2 );
 		add_filter( 'removable_query_args', array( $this, 'add_removable_query_arg' ) );
 	}
 
@@ -171,10 +186,42 @@ final class SettingsPage {
 	public function add_settings_link( array $action_links ): array {
 		array_unshift(
 			$action_links,
+			sprintf( '<a href="%s">%s</a>', esc_url( $this->page_url() . '&tab=about' ), esc_html__( 'About', 'xalantis' ) ),
 			sprintf( '<a href="%s">%s</a>', esc_url( $this->page_url() ), esc_html__( 'Settings', 'xalantis' ) )
 		);
 
 		return $action_links;
+	}
+
+	/**
+	 * Adds official website, documentation and contact links in the WordPress Plugins row metadata.
+	 *
+	 * @param array<int, string> $plugin_meta Existing row meta links.
+	 * @param string             $plugin_file Plugin basename being rendered.
+	 * @return array<int, string>
+	 */
+	public function add_plugin_row_meta( array $plugin_meta, string $plugin_file ): array {
+		if ( $this->plugin_basename !== $plugin_file ) {
+			return $plugin_meta;
+		}
+
+		$plugin_meta[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( self::WEBSITE_URL ),
+			esc_html__( 'Official website', 'xalantis' )
+		);
+		$plugin_meta[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( self::DOCS_URL ),
+			esc_html__( 'Documentation', 'xalantis' )
+		);
+		$plugin_meta[] = sprintf(
+			'<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>',
+			esc_url( self::CONTACT_URL ),
+			esc_html__( 'Contact & Support', 'xalantis' )
+		);
+
+		return $plugin_meta;
 	}
 
 	/**
@@ -283,15 +330,24 @@ final class SettingsPage {
 		$status     = $this->credential_store->status();
 		$report     = null !== $this->connection_probe ? $this->connection_probe->stored_report() : null;
 		?>
-		<div class="wrap">
-			<h1>
-				<img
-					src="<?php echo esc_url( $this->logo_url ); ?>"
-					width="<?php echo esc_attr( (string) self::LOGO_WIDTH ); ?>"
-					height="<?php echo esc_attr( (string) self::LOGO_HEIGHT ); ?>"
-					alt="<?php esc_attr_e( 'Xalantis', 'xalantis' ); ?>"
-				/>
-			</h1>
+		<div class="wrap xalantis-admin-wrap">
+			<div class="xalantis-admin-header">
+				<h1 class="xalantis-admin-brand">
+					<img
+						src="<?php echo esc_url( $this->logo_url ); ?>"
+						width="<?php echo esc_attr( (string) self::LOGO_WIDTH ); ?>"
+						height="<?php echo esc_attr( (string) self::LOGO_HEIGHT ); ?>"
+						alt="<?php esc_attr_e( 'Xalantis', 'xalantis' ); ?>"
+					/>
+					<span class="xalantis-version-pill"><?php echo esc_html( 'v' . XALANTIS_PLUGIN_VERSION ); ?></span>
+				</h1>
+				<nav class="xalantis-header-links" aria-label="<?php esc_attr_e( 'Official Xalantis links', 'xalantis' ); ?>">
+					<a href="<?php echo esc_url( self::WEBSITE_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Official website', 'xalantis' ); ?> ↗</a>
+					<a href="<?php echo esc_url( self::DOCS_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Documentation', 'xalantis' ); ?> ↗</a>
+					<a href="<?php echo esc_url( self::HELP_URL ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Help Center', 'xalantis' ); ?> ↗</a>
+					<a href="<?php echo esc_url( self::CONTACT_URL ); ?>" target="_blank" rel="noopener noreferrer" class="button button-secondary"><?php esc_html_e( 'Contact Xalantis', 'xalantis' ); ?></a>
+				</nav>
+			</div>
 			<?php
 			$this->render_notice();
 
@@ -303,6 +359,10 @@ final class SettingsPage {
 				$this->tabs_renderer->render_tab( $active_tab );
 				echo '</div>';
 				return;
+			}
+
+			if ( null !== $this->tabs_renderer && CredentialStore::STATUS_MISSING === $status ) {
+				$this->tabs_renderer->render_welcome_banner( add_query_arg( 'tab', 'about', $this->page_url() ) );
 			}
 			?>
 
@@ -348,6 +408,7 @@ final class SettingsPage {
 			'woocommerce' => __( 'WooCommerce', 'xalantis' ),
 			'blocks'      => __( 'Blocks & Shortcodes', 'xalantis' ),
 			'diagnostics' => __( 'Webhooks & Logs', 'xalantis' ),
+			'about'       => __( 'About & Contact', 'xalantis' ),
 		);
 		?>
 		<nav class="nav-tab-wrapper wp-clearfix" aria-label="<?php esc_attr_e( 'Xalantis sections', 'xalantis' ); ?>">
@@ -371,7 +432,7 @@ final class SettingsPage {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Read-only tab selector sanitized below.
 		$raw     = isset( $_GET['tab'] ) && is_string( $_GET['tab'] ) ? wp_unslash( $_GET['tab'] ) : 'connection';
 		$cleaned = sanitize_key( $raw );
-		$allowed = array( 'connection', 'livechat', 'forms', 'woocommerce', 'blocks', 'diagnostics' );
+		$allowed = array( 'connection', 'livechat', 'forms', 'woocommerce', 'blocks', 'diagnostics', 'about' );
 
 		return in_array( $cleaned, $allowed, true ) ? $cleaned : 'connection';
 	}

@@ -7,12 +7,16 @@ use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Closure;
 use RuntimeException;
+use Xalantis\WordPress\Admin\AdminTabsRenderer;
 use Xalantis\WordPress\Admin\MenuIcon;
 use Xalantis\WordPress\Admin\SettingsPage;
 use Xalantis\WordPress\Connection\ConnectionProbe;
 use Xalantis\WordPress\Http\ApiClient;
+use Xalantis\WordPress\Logging\SyncLogger;
+use Xalantis\WordPress\Queue\RetryQueue;
 use Xalantis\WordPress\Security\SecretBox;
 use Xalantis\WordPress\Settings\CredentialStore;
+use Xalantis\WordPress\Settings\SiteSettings;
 use Xalantis\WordPress\Tests\TestCase;
 
 final class SettingsPageTest extends TestCase {
@@ -119,6 +123,7 @@ final class SettingsPageTest extends TestCase {
 		Actions\expectAdded( 'admin_post_xalantis_delete_api_key' )->once()->with( array( $page, 'handle_delete' ) );
 		Actions\expectAdded( 'admin_post_xalantis_test_connection' )->once()->with( array( $page, 'handle_test_connection' ) );
 		Filters\expectAdded( 'plugin_action_links_xalantis/xalantis.php' )->once()->with( array( $page, 'add_settings_link' ) );
+		Filters\expectAdded( 'plugin_row_meta' )->once()->with( array( $page, 'add_plugin_row_meta' ), 10, 2 );
 		Filters\expectAdded( 'removable_query_args' )->once()->with( array( $page, 'add_removable_query_arg' ) );
 
 		$page->register();
@@ -144,8 +149,21 @@ final class SettingsPageTest extends TestCase {
 	public function test_add_settings_link_prepends_the_settings_url(): void {
 		$links = $this->make_page()->add_settings_link( array( '<a href="deactivate">Deactivate</a>' ) );
 
-		$this->assertCount( 2, $links );
-		$this->assertSame( '<a href="https://example.com/wp-admin/admin.php?page=xalantis">Settings</a>', $links[0] );
+		$this->assertCount( 3, $links );
+		$this->assertSame( '<a href="https://example.com/wp-admin/admin.php?page=xalantis&tab=about">About</a>', $links[0] );
+		$this->assertSame( '<a href="https://example.com/wp-admin/admin.php?page=xalantis">Settings</a>', $links[1] );
+	}
+
+	public function test_add_plugin_row_meta_appends_official_website_docs_and_contact_links(): void {
+		$page      = $this->make_page();
+		$unrelated = $page->add_plugin_row_meta( array( 'Version 1.0' ), 'other-plugin/other.php' );
+		$this->assertSame( array( 'Version 1.0' ), $unrelated );
+
+		$meta = $page->add_plugin_row_meta( array( 'Version 0.2.0' ), 'xalantis/xalantis.php' );
+		$this->assertCount( 4, $meta );
+		$this->assertStringContainsString( SettingsPage::WEBSITE_URL, $meta[1] );
+		$this->assertStringContainsString( SettingsPage::DOCS_URL, $meta[2] );
+		$this->assertStringContainsString( SettingsPage::CONTACT_URL, $meta[3] );
 	}
 
 	public function test_add_removable_query_arg_registers_the_notice_parameter(): void {
@@ -402,6 +420,57 @@ final class SettingsPageTest extends TestCase {
 		$this->assertStringContainsString( 'The saved API key can no longer be read', $html );
 		$this->assertStringContainsString( 'name="action" value="xalantis_save_api_key"', $html );
 		$this->assertStringContainsString( 'name="action" value="xalantis_delete_api_key"', $html );
+	}
+
+	public function test_render_about_tab_displays_xalantis_overview_website_and_contact_links(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+		$_GET['tab'] = 'about';
+
+		$store    = $this->make_store();
+		$settings = new SiteSettings();
+		$logger   = new SyncLogger();
+		$queue    = new RetryQueue(
+			Closure::fromCallable(
+				static function (): ?ApiClient {
+					return null;
+				}
+			),
+			$logger
+		);
+		$tabs     = new AdminTabsRenderer( $settings, $store, $queue, $logger );
+		$page     = new SettingsPage( $store, 'xalantis/xalantis.php', 'https://example.com/logo.svg', 'https://xalantis.com', null, null, $tabs );
+		$html     = $this->render_page( $page );
+
+		$this->assertStringContainsString( 'Xalantis — The All-in-One Operating System for Modern Businesses', $html );
+		$this->assertStringContainsString( SettingsPage::WEBSITE_URL, $html );
+		$this->assertStringContainsString( SettingsPage::DOCS_URL, $html );
+		$this->assertStringContainsString( SettingsPage::CONTACT_URL, $html );
+		$this->assertStringContainsString( SettingsPage::HELP_URL, $html );
+		$this->assertStringContainsString( SettingsPage::PRICING_URL, $html );
+		$this->assertStringContainsString( SettingsPage::DEVELOPERS_URL, $html );
+	}
+
+	public function test_render_shows_welcome_banner_when_site_is_not_connected(): void {
+		Functions\when( 'current_user_can' )->justReturn( true );
+
+		$store    = $this->make_store();
+		$settings = new SiteSettings();
+		$logger   = new SyncLogger();
+		$queue    = new RetryQueue(
+			Closure::fromCallable(
+				static function (): ?ApiClient {
+					return null;
+				}
+			),
+			$logger
+		);
+		$tabs     = new AdminTabsRenderer( $settings, $store, $queue, $logger );
+		$page     = new SettingsPage( $store, 'xalantis/xalantis.php', 'https://example.com/logo.svg', 'https://xalantis.com', null, null, $tabs );
+		$html     = $this->render_page( $page );
+
+		$this->assertStringContainsString( 'What is Xalantis?', $html );
+		$this->assertStringContainsString( SettingsPage::WEBSITE_URL, $html );
+		$this->assertStringContainsString( SettingsPage::CONTACT_URL, $html );
 	}
 
 	private function make_store(): CredentialStore {
